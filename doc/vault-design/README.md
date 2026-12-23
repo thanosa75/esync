@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.2, 2026-12-23. Revised for multi-way sync across a family of 6 to 20 devices |
+| Version | 0.3, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
 | Companions | [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
@@ -18,7 +18,7 @@ handling and enrolled devices.
 The plan therefore proposes three public packages in this repository and one application built on two
 of them:
 
-- `transfer`: the existing engine behind a library API.
+- `transfer`: the existing engine behind a library API. The `esync` command becomes a thin program that uses it.
 - `peer`: device identity, pairing and post-quantum encrypted sessions. New.
 - `replica`: multi-way sync of opaque signed records among any number of enrolled devices. New.
 - `apps/vault`: the password manager for iOS, macOS (Apple Silicon) and Windows (amd64, arm64),
@@ -31,7 +31,7 @@ The largest risk is iOS. Wails v3 is stable on desktop, but its iOS support is e
 outside its compatibility contract [W1]. The plan tests iOS on a real iPhone before any user interface is
 built, and keeps the vault logic independent of Wails so that a native iOS shell remains possible.
 
-**Requested from the reviewer:** answers to the seven decisions marked *blocking* in
+**Requested from the reviewer:** answers to the six open decisions marked *blocking* in
 [DECISIONS.md](DECISIONS.md). Each has a recommended default.
 
 ## 2. How the request was interpreted
@@ -53,7 +53,7 @@ Table 1. The reusable parts of esync are the pairing code and the transfer engin
 | Package | Source | What it offers a caller | Used by the vault |
 |---|---|---|---|
 | `transfer` | Wraps `internal/sender` and `internal/receiver` | Send or receive a directory, with progress events, cancellation and typed errors | No |
-| `peer` | New; reuses `internal/paircode` | Enrol a device by code, then open mutually authenticated sessions to it | Yes |
+| `peer` | New; reuses `internal/paircode` | Enrol a device by QR code or typed code, then open mutually authenticated sessions to it | Yes |
 | `replica` | New | Bring a group of devices to the same set of signed records, through exchanges between any two of them | Yes |
 
 Proposed API outline, to be settled during implementation:
@@ -103,13 +103,20 @@ flowchart TD
 - **Vaults.** Each person has a personal vault. A shared vault has a member list. Each member may have
   several devices.
 - **Changes as records.** Each edit is an immutable record, encrypted with the vault key and signed by
-  the device that made it. Each record names the versions it replaces, so concurrent edits are
-  detected without relying on clocks.
-- **Conflicts.** Edits to different fields are merged. Competing edits to the same field, from any number of devices, are all kept and
-  shown to the user. An edit made concurrently with a delete is kept.
+  the device that made it. Each record carries a UTC timestamp and names the versions it replaces.
+- **New or old.** If one edit was made with knowledge of another, it is the newer one. This is known from the versions
+  it names, whatever the clocks say. If two edits were made independently, the later timestamp is shown as current.
+- **Clock check.** Devices compare clocks at every sync. Each uses the time set by its operating system, and the app warns
+  when a device differs from the others by more than 2 minutes. A record is always stamped later than those it replaces.
+  Apps cannot set the system clock on iOS, so the user corrects it in the system settings.
+- **Conflicts.** Edits to different fields are merged. For competing edits to the same field, the latest becomes current and
+  the others are kept and flagged, so a wrong clock cannot destroy a password. An edit made concurrently with a delete is kept.
 - **Multi-way sync.** There is no master copy. Any two devices that meet compare the last record number they hold
   from *every* author and exchange what is missing, including records written by third devices. Changes therefore
   spread through the family: a phone can receive a tablet's edit from a PC without ever meeting the tablet.
+- **Joining.** An existing device shows a QR code, with the same code as text for a PC without a camera. It is the
+  current esync pairing code: 47 characters for one IPv4 address, longer with more addresses or IPv6.
+  The user then approves the new device on the existing one, which sends it the family key.
 - **Joining once.** A new device pairs by code with one device. The signed member list then spreads like any other
   record, so the other devices accept it without further codes. Twenty devices need 19 pairings instead of 190.
 - **Locked vaults.** Records are ciphertext, so a desktop can sync while its vault is locked. This requires a transport key
@@ -125,12 +132,33 @@ Table 2. Only key exchange and signatures need post-quantum replacements; 256-bi
 | Purpose | Mechanism | Source |
 |---|---|---|
 | Session encryption | TLS 1.3, X25519MLKEM768 only, both sides pinned to enrolled device keys | `crypto/tls` |
+| Family membership in each session | Both sides also prove possession of the shared family key, bound to that session | HMAC-SHA-256 over the TLS exporter |
 | Device identity for sessions | ML-DSA-65 (FIPS 204) transport key in the OS key store, usable while the vault is locked | `crypto/mldsa` |
 | Record signatures | A second ML-DSA-65 key, available only while the vault is open | `crypto/mldsa` |
 | Giving a member the vault key | HPKE with MLKEM768-X25519 | `crypto/hpke` |
-| Entry encryption | AES-256-GCM, a separate random key per vault and per key generation | `crypto/aes`, `crypto/cipher` |
+| Entry encryption | AES-256-GCM. The key is derived from the vault key **and** the family key, so both are needed to read an entry | `crypto/aes`, `crypto/cipher`, `crypto/hkdf` |
 | Unlocking on a device | Argon2id over the master password, wrapping random keys; Face ID or Touch ID optional | `golang.org/x/crypto/argon2`, OS key store |
-| First pairing | The 128-bit single-use code authenticates both device keys, bound to the TLS session | `internal/paircode`, TLS exporter |
+| First pairing | The 128-bit secret in the single-use code authenticates both device keys, bound to the TLS session, and additionally encrypts the family key in transit | `internal/paircode`, TLS exporter |
+
+**Two kinds of key on every device.**
+
+- *Key pairs, unique to the device.* The private keys never leave it. They identify the device, so one device can be
+  removed without affecting the others.
+- *Family key, shared by all devices.* A random 256-bit symmetric key. It protects entries even if the public-key
+  algorithms are broken later, because it does not depend on them.
+
+Neither is sufficient alone. A device key without the family key cannot open entries, and the family key
+without an enrolled device key cannot open a session.
+
+**Why the 47-character code is sufficient.** It contains a 128-bit random secret, which is infeasible to guess and
+comparable to AES-128, the reference for the lowest NIST post-quantum security category. It is an extra layer over
+ML-KEM-768. An attacker would have to record the joining session, obtain the code and break the hybrid key exchange
+to learn the family key. The code delivers the family key and does not contain it. A photograph of a used
+code therefore cannot join a device or reveal the key by itself.
+
+**Changing the family key.** Removing a device from the family replaces the family key as well as the vault keys. The remaining
+devices receive the new one encrypted to their own key pairs. That delivery relies on the hybrid key exchange alone.
+Scanning a new code on each device restores the independent protection, and is optional (VD-19).
 
 **Trial results.** Run on Linux amd64 with Go 1.27.1, in throwaway code outside the repository:
 
@@ -160,9 +188,9 @@ depends on the outcome of phase 0.
 | Phase | Content | Exit check |
 |---|---|---|
 | 0. Trials | Wails app on a physical iPhone calling Go, Keychain and Face ID, and connecting to a Mac and a PC over the local network. Discovery on all three systems. | Post-quantum session between iPhone, Mac and PC. Otherwise adopt the fallback in VD-03. |
-| 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; an external sample program sends and receives a tree, and cancels cleanly |
-| 2. `peer` | Identity, enrolment, sessions, revocation check | Wrong device, reused code, expired code and tampering are refused in tests |
-| 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries and after a network split |
+| 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly |
+| 2. `peer` | Key pairs, family key, enrolment by QR and text, sessions, clock comparison, removal | Tests refuse a wrong device, a wrong family key, a reused or expired code, an unapproved join and tampering |
+| 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries, after a network split and with wrong clocks |
 | 4. Vault core and desktop app | Encryption at rest, entries, merge, import, sharing; macOS and Windows | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal |
 | 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with at least two iPhones or iPads added, including after suspension |
 | 6. Release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated |
@@ -178,6 +206,7 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
 | Wails iOS support changes or proves inadequate | iOS app delayed | Phase 0 trial; core independent of Wails; native SwiftUI fallback |
 | No iOS AutoFill in v1 | Family members may not adopt the app | Decide early (VD-06); shared storage location prepared from the start |
 | Defect in the new sync or encryption code | Lost or exposed passwords | Standard-library primitives, randomised tests, backups, external review |
+| A device clock is wrong | An older password is shown as current | Clock comparison and warning; competing values kept |
 | Devices rarely on the same network at the same time | Stale entries on phones; removals reach some devices late | Show last sync time; optional carrier (VD-04) |
 | Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup in v1 |
 

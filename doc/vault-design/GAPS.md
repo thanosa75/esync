@@ -29,6 +29,7 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-30 | Pairing is between two machines. Pairing every pair among 20 devices would take 190 codes. | Signed member list that spreads with the records; each device pairs once | M |
 | GAP-31 | With many devices, a removal reaches some of them late. Until then they still accept the removed device. | Exchange the member list before records in every session; show which devices have not yet confirmed a removal | M |
 | GAP-32 | Many phones and PCs could all connect to each other at once. | Limit concurrent sessions and prefer devices that are switched on; measure with 25 simulated devices | S |
+| GAP-33 | Records need trustworthy times, but devices work offline and their clocks can be wrong. | Timestamps plus links to replaced versions; clock comparison at each sync | S |
 
 ## 3. Security gaps
 
@@ -40,6 +41,8 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-18 | There is no storage for long-lived secrets. | Transport key in the OS key store, usable while locked; vault and record-signing keys wrapped under Argon2id | M |
 | GAP-19 | Releases are unsigned. For a password manager, a replaced binary defeats every other control. | Signing identities, protected release process, verified updates | M |
 | GAP-20 | Nobody independent has reviewed the design. | External review before real use | L |
+| GAP-34 | There is no shared family key. Go's TLS and HPKE packages expose no mode for adding an external shared key. | Mix it in above them with HMAC and HKDF from the standard library; include this in the external review | M |
+| GAP-35 | The pairing code format is reusable, but it is printed as text only, and nothing limits its use to one join or a set time in a long-running app. | QR display and scanning; single use, expiry and approval in `peer` | M |
 
 ## 4. Platform gaps
 

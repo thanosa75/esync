@@ -1,13 +1,21 @@
 # Decisions requested
 
-Status: **all open**, 2026-12-23. Reply with "accept all" or list the exceptions by number.
+Status: **VD-01 and the points in section 0 settled; all others open**, 2026-12-23. Reply with "accept all" or list the exceptions by number.
 *Blocking* means that work in the named phase cannot start without an answer.
+
+## 0. Settled by the owner on 2026-12-23
+
+| ID | Decision |
+|---|---|
+| VD-01 | The transfer engine becomes a library and the `esync` command uses it. The vault gets its own, more granular sync (`peer`, `replica`). |
+| VD-20 | Sync is multi-way among 6 to 20 devices, which are not all connected to each other at all times. |
+| VD-21 | Each device uses its own key pairs and a shared key. |
+| VD-22 | Records carry timestamps, and devices check their clocks against each other. |
 
 ## 1. Blocking
 
 | ID | Question | Recommendation | Alternative and its consequence | Blocks |
 |---|---|---|---|---|
-| VD-01 | What does the library contain? | `transfer`, `peer` and `replica`, in that order | Omit `transfer` if no other program will copy file trees. Phase 1 becomes smaller. | 1 |
 | VD-02 | Module path and licence | `github.com/thanosa75/esync`, Apache-2.0 (includes a patent grant) | MIT is shorter, without an explicit patent grant. No licence prevents reuse by others. | 1 |
 | VD-03 | What if Wails fails the iPhone trial? | Keep Wails on macOS and Windows; write a SwiftUI shell over the same Go core | Wait for Wails to stabilise iOS, with no known date. Or build all shells natively and drop Wails. | 5 |
 | VD-04 | Must sync work away from home in v1? | No. Same network in v1; design records so that an always-on carrier can hold ciphertext later | Yes: a carrier becomes part of v1 and someone must run it. A home VPN with a manual address also works without new code. | 3 |
@@ -30,6 +38,9 @@ Status: **all open**, 2026-12-23. Reply with "accept all" or list the exceptions
 | VD-16 | Product name | "esync vault" as a working name | Needed before app identifiers are registered. |
 | VD-17 | May a family device carry vaults its owner cannot open? | Not in v1; only devices of a vault's members carry it | Simpler, and hides activity in personal vaults. Consequence: a person with only a phone and tablet must open both to sync a personal vault. |
 | VD-18 | When does an absent device stop holding back history cleanup? | After 90 days. On return it receives a fresh copy, and its unsent edits are merged | Among up to 20 devices, one forgotten in a drawer is likely. |
+| VD-19 | How do devices get a new family key after a removal? | Automatically, with an optional new scan | Scanning up to 20 devices after each removal is laborious. A scan adds protection that does not depend on public-key algorithms. |
+| VD-23 | Which code is used for joining? | The existing pairing code, 47 characters or more, as QR and text | Its 128-bit secret is sufficient for a single-use code, and it is implemented and tested. A longer word-based code would be easier to read aloud but adds a word list and no needed strength. |
+| VD-24 | Which value is current after independent edits to one field? | The latest timestamp; the others are kept and flagged | Discarding older values is simpler, but a wrong clock could then lose a valid password. |
 
 ## 3. Changes to existing project rules
 

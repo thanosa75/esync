@@ -13,7 +13,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | LIB-03 | Cancelling the caller's context MUST stop the operation and release its sockets and goroutines. | D |
 | LIB-04 | Several operations MUST be able to run in one process without sharing logs, counters or fatal-error handling. | D |
 | LIB-05 | Failures MUST be returned as errors that expose the existing `E<NNNN>` code. | D |
-| LIB-06 | The CLI MUST use the public `transfer` API and keep its flags, output, exit codes and wire protocol. | D |
+| LIB-06 | The CLI MUST use the public `transfer` API and keep its flags, output, exit codes and wire protocol. | S |
 | LIB-07 | The library module MUST NOT depend on Wails, a database or cgo. | P |
 | LIB-08 | Releases MUST carry semantic version tags. The API stays at v0 until the vault has used it. | P |
 
@@ -39,7 +39,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SYN-01 | All enrolled devices of a vault MUST converge on the same records, whichever devices meet and in whatever order. | S |
 | SYN-02 | Every device MUST be fully usable offline. | D |
 | SYN-03 | Concurrent edits MUST NOT discard a value without showing it to the user. | D |
-| SYN-04 | Ordering MUST NOT depend on device clocks. | P |
+| SYN-04 | Every record MUST carry a UTC timestamp, later than those of the records it replaces. Independent edits MUST be ordered by timestamp, with the device identifier as tie-break, so that all devices show the same current value. | S |
 | SYN-05 | Interrupted sync MUST resume without loss or duplication. | D |
 | SYN-06 | A device MUST detect an altered record and a gap in any author's sequence. Withheld newest records cannot be detected by this means; SYN-07 makes them visible as an old sync time. | D |
 | SYN-07 | The app MUST show, for each device, when it last synced. | P |
@@ -48,6 +48,8 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SYN-10 | A device MUST join by pairing with one authorised device. Every other member device MUST then accept it without a new code. | D |
 | SYN-11 | No single device may be required for ordinary edits and sync. Only membership changes MAY depend on the administering device. | D |
 | SYN-12 | A device that has been away for a long time MUST NOT block history cleanup indefinitely, and its own unsent edits MUST survive its return. | D |
+| SYN-13 | Devices MUST compare clocks at every sync and warn when one differs by more than 2 minutes. | S |
+| SYN-14 | A wrong clock MUST NOT make an edit replace one that was made with knowledge of it, or remove a competing value. | D |
 
 ## 4. Security
 
@@ -58,14 +60,16 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V03 | Stored entries, including titles and URLs, MUST be encrypted with AES-256-GCM or stronger. | S |
 | SEC-V04 | The algorithm set MUST be identified by a version in every record and session, so it can be replaced. | D |
 | SEC-V05 | The master password MUST be processed with Argon2id. Parameters are chosen per device and stored with the wrapped key. | P |
-| SEC-V06 | Enrolment MUST use a single-use code that expires, and MUST be confirmed on the inviting device. | D |
-| SEC-V07 | Removing a member MUST replace the vault key. A device that has learned of the removal MUST NOT write under the old key. Offline devices may still do so until they sync, and the removed member could read those records if they obtained them. | D |
+| SEC-V06 | Enrolment MUST use a single-use code that expires, offered as a QR code and as text in the existing pairing-code format, and MUST be confirmed on the inviting device. | S |
+| SEC-V07 | Removing a member MUST replace the vault key, and removing a device from the family MUST also replace the family key. A device that has learned of the removal MUST NOT write under the old key. Offline devices may still do so until they sync, and the removed member could read those records if they obtained them. | D |
 | SEC-V08 | The vault MUST lock after inactivity, on system sleep and on request. | P |
 | SEC-V09 | Secrets MUST NOT appear in logs, crash reports or window titles. | D |
 | SEC-V10 | The interface MUST receive a password only when the user reveals that entry. Copying MUST be done outside the web view. | P |
 | SEC-V11 | The app MUST clear a copied password after a set time, and exclude it from clipboard history and cross-device clipboard where the system allows. | P |
 | SEC-V12 | Production builds MUST load no remote content, apply a strict content security policy and disable web view inspection. | P |
 | SEC-V13 | An independent security review MUST precede use with real passwords. | P |
+| SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit family key. Sessions and entry decryption MUST require both. | S |
+| SEC-V15 | The family key MUST NOT appear in a code or on screen. The part used for sessions and the part used for entries MUST be derived separately, and the second MUST be unavailable while the vault is locked. | D |
 
 Metadata remains visible to anyone holding a device's store or a carrier: device identifiers, vault identifiers, record
 counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.
