@@ -71,11 +71,11 @@ For multi-step tasks, state a brief plan:
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
 ## Pre-Commit Checklist
-- [ ] All MFR rules in `doc/MEMORY.md` reviewed
+- [ ] All MFR rules in `CHANGELOG.md` reviewed (`MFR-NNNN` entries under `Fixed` and `Security`)
 - [ ] No code violates an existing MFR
-- [ ] New MFR created/amended if a bug was fixed
-- [ ] `doc/MEMORY.md` updated with session log entry
-- [ ] `doc/MEMORY.md` under 400 lines (prune if over)
+- [ ] New MFR entry created/amended under `Fixed` (or `Security` for a vulnerability) if a bug was fixed
+- [ ] `CHANGELOG.md` follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/): notable changes recorded under `[Unreleased]`, grouped as `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`
+- [ ] Changelog entries describe notable changes for readers, not session logs or commit dumps; released sections and MFRs are never pruned
 - [ ] `make test` passes with `-race`
 - [ ] Coverage ≥ 80% on changed packages
 </ALWAYS_INCLUDE_SECTION>
