@@ -46,6 +46,7 @@ Status: **VD-01 and the points in section 0 settled; all others open**, 2026-12-
 | VD-27 | Should the relay store records for offline devices? | Not in v1 | One Mac or PC left on gives the same result. Storage adds quotas, deletion rules and more metadata on the server. |
 | VD-28 | May a device join from another network? | Not in v1; the joining code contains local addresses only | Joining at home also makes approval safer. Joining through the relay can be added with a longer code. |
 | VD-29 | Relay technology | DERP, not TURN | One service provides both contact and forwarding, over HTTPS, with a Go implementation. TURN is a formal standard but needs a second service for contact. |
+| VD-30 | Is there a family key pair as well as the shared family key? | Yes, for administration only, held by the administering device and the recovery kit | It proves who may change the family and makes replacement of a lost administering device possible. |
 
 ## 3. Changes to existing project rules
 

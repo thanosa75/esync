@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.4, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks |
+| Version | 0.5, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: family setup and family signing key |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
 | Companions | [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
@@ -125,6 +125,18 @@ flowchart TD
   Any Mac or PC of a member that is switched on acts as a meeting point, and there may be
   several. Two iPhones sync directly only while both apps are open. Devices on different networks connect as described below.
 
+### Setting up a family
+
+1. **First device.** The app creates the device's own key pairs, the shared family key and a family signing key pair. This device
+   becomes the administering device, and the app prints the recovery kit.
+2. **A new person.** The administering device shows a joining code. The person's first device creates its own key pairs, then scans
+   or types the code. The administrator approves it. The device receives the family key and the member list.
+3. **A person's further devices.** They join in the same way from any device that person already has.
+4. **Afterwards.** Each device has paired once, with one device. All others accept it when they receive the signed member list.
+
+In v1 both devices must be on the same network while joining (VD-28). The code can be read out or sent as text, so scanning is optional.
+After joining, a device stays current if it can sometimes reach at least one up-to-date device, directly or through the relay.
+
 ### Connections between different networks
 
 **A device is identified by its key, not by its address.** Its identifier is the SHA-256 hash of its public identity key.
@@ -176,14 +188,18 @@ Table 3. Only key exchange and signatures need post-quantum replacements; 256-bi
 | Unlocking on a device | Argon2id over the master password, wrapping random keys; Face ID or Touch ID optional | `golang.org/x/crypto/argon2`, OS key store |
 | First pairing | The 128-bit secret in the single-use code authenticates both device keys, bound to the TLS session, and additionally encrypts the family key in transit | `internal/paircode`, TLS exporter |
 
-**Two kinds of key on every device.**
+**Two kinds of key on every device, and one for administration.**
 
 - *Key pairs, unique to the device.* The private keys never leave it. They identify the device, so one device can be
   removed without affecting the others.
 - *Family key, shared by all devices.* A random 256-bit symmetric key. It protects entries even if the public-key
   algorithms are broken later, because it does not depend on them.
 
-Neither is sufficient alone. A device key without the family key cannot open entries, and the family key
+- *Family signing key pair, for administration only.* An ML-DSA-65 pair. Every device knows the public key, which identifies the family.
+  The private key exists only on the administering device and in the recovery kit. It authorises people and removals, and lets
+  the recovery kit appoint a new administering device. Sharing it with all devices would let any stolen device admit others.
+
+For access, neither a device key nor the family key is sufficient alone. A device key without the family key cannot open entries, and the family key
 without an enrolled device key cannot open a session.
 
 **Why the 47-character code is sufficient.** It contains a 128-bit random secret, which is infeasible to guess and

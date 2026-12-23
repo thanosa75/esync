@@ -83,6 +83,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V13 | An independent security review MUST precede use with real passwords. | P |
 | SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit family key. Sessions and entry decryption MUST require both. | S |
 | SEC-V15 | The family key MUST NOT appear in a code or on screen. The part used for sessions and the part used for entries MUST be derived separately, and the second MUST be unavailable while the vault is locked. | D |
+| SEC-V16 | Adding a person, removing a person or device, and appointing an administering device MUST be signed with the family signing key. Its private part MUST exist only on the administering device and in the recovery kit. | S |
 
 Metadata remains visible to anyone holding a device's store: device identifiers, vault identifiers, record
 counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.
