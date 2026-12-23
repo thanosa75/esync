@@ -51,6 +51,19 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SYN-13 | Devices MUST compare clocks at every sync and warn when one differs by more than 2 minutes. | S |
 | SYN-14 | A wrong clock MUST NOT make an edit replace one that was made with knowledge of it, or remove a competing value. | D |
 
+### Connections
+
+| ID | Requirement | Origin |
+|---|---|---|
+| NET-01 | A device MUST be identified by its public key on every network. An address MUST NOT be treated as identity. | S |
+| NET-02 | Enrolled devices on different networks MUST be able to sync when no direct path exists, through a relay. | S |
+| NET-03 | The relay MUST forward packets without being able to read or alter their content undetected. | S |
+| NET-04 | Devices SHOULD open a direct connection when their networks allow it, by hole punching and router port mapping. | S |
+| NET-05 | Loss of a path MUST lead to a retry on another path, and sync MUST resume. | D |
+| NET-06 | The relay MUST admit only registered devices and limit their traffic. | D |
+| NET-07 | The relay address MUST be configurable, and local sync MUST work without a relay. | P |
+| NET-08 | The relay address of a device MUST differ from its device identifier and change when the family key changes. | P |
+
 ## 4. Security
 
 | ID | Requirement | Origin |
@@ -71,7 +84,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit family key. Sessions and entry decryption MUST require both. | S |
 | SEC-V15 | The family key MUST NOT appear in a code or on screen. The part used for sessions and the part used for entries MUST be derived separately, and the second MUST be unavailable while the vault is locked. | D |
 
-Metadata remains visible to anyone holding a device's store or a carrier: device identifiers, vault identifiers, record
+Metadata remains visible to anyone holding a device's store: device identifiers, vault identifiers, record
 counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.
 
 ## 5. Platforms
@@ -92,4 +105,4 @@ would need about 165 MB (50,000 × 3,309 bytes), so compaction or batch signing 
 ## 6. Outside v1
 
 Linux, Android and Intel Mac apps; browser extensions; attachments; passkeys; web access; accounts or a hosted service;
-sharing a single entry outside a shared vault; synchronisation over the internet, unless VD-04 is answered otherwise.
+sharing a single entry outside a shared vault; storing records on the relay; joining a device from another network (VD-28).

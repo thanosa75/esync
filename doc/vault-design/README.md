@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.3, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps |
+| Version | 0.4, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
 | Companions | [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
@@ -99,7 +99,7 @@ flowchart TD
 *Figure 1. Arrows mean "depends on". The vault and the CLI share only the pairing code.*
 
 - **Repository layout.** `apps/vault` has its own `go.mod`, so users of the library do not inherit Wails.
-  `apps/vault/core` does not import Wails.
+  `apps/vault/core` does not import Wails. The relay program is `apps/relay`. `peer` and `replica` form their own module.
 - **Vaults.** Each person has a personal vault. A shared vault has a member list. Each member may have
   several devices.
 - **Changes as records.** Each edit is an immutable record, encrypted with the vault key and signed by
@@ -123,15 +123,51 @@ flowchart TD
   that is separate from the keys protected by the master password (section 5).
 - **Topology.** iOS suspends background apps, so an iPhone starts the connection when the app is opened.
   Any Mac or PC of a member that is switched on acts as a meeting point, and there may be
-  several. Two iPhones sync directly only while both apps are open. An always-on carrier that sees only ciphertext is a later option (VD-04).
+  several. Two iPhones sync directly only while both apps are open. Devices on different networks connect as described below.
+
+### Connections between different networks
+
+**A device is identified by its key, not by its address.** Its identifier is the SHA-256 hash of its public identity key.
+The signed member list holds this identifier, a separate relay address and the last known network addresses.
+A device is recognised the same way on any network, because it must prove possession of its private key and of the family key.
+
+**The proposed relay is DERP**, the open-source relay protocol of Tailscale (BSD-3-Clause) [T1]. It covers two of the three ideas
+raised: DERP is itself a blind packet forwarder, and it also carries the messages that two devices need to
+exchange before hole punching. A TURN server would forward packets but would need a separate service for those messages.
+
+```mermaid
+flowchart LR
+  Phone["iPhone on mobile data"] -->|"1. always works"| Relay["DERP relay: sees ciphertext only"]
+  PC["PC at home"] -->|"1. always works"| Relay
+  Phone -.->|"2. direct UDP if possible"| PC
+  Tablet["iPad at home"] -->|"local network"| PC
+```
+
+*Figure 2. The relay provides a connection first; a direct path replaces it when one can be opened.*
+
+Table 2. Paths are tried in parallel, and the most direct one that works is used.
+
+| Path | How it is opened | Limits |
+|---|---|---|
+| Local network | Bonjour or last known address | Same network only |
+| Direct over the internet | Both devices learn their public address by STUN, exchange it through the relay, and send UDP packets to each other at the same time (hole punching). A Mac or PC may also ask its router to open a port by UPnP, NAT-PMP or PCP. | Fails with some routers and mobile networks. One large study of a comparable method measured about 70% success [N1] |
+| Relay | Both devices hold an outgoing HTTPS connection to the relay | Needs a server. Works where only port 443 is open |
+
+- **One session type.** All paths carry the same QUIC session with TLS 1.3 and the keys in section 5. If a path fails, the
+  devices open a new session on another path and sync resumes.
+- **Relay first.** Vault records are small, so the relay is fast enough for them. Direct connections reduce dependence on the relay and
+  the metadata it sees. They add most of the networking complexity and are therefore built second (VD-26).
+- **The relay does not store data.** Both devices must be online together. A Mac or PC left on at home meets this need. An
+  encrypted mailbox for families without one is a later option (VD-27).
+- **What the relay sees:** IP addresses, relay addresses, times and volumes. It can block traffic and cannot read or alter it undetected.
 
 ## 5. Security design
 
-Table 2. Only key exchange and signatures need post-quantum replacements; 256-bit symmetric encryption is retained.
+Table 3. Only key exchange and signatures need post-quantum replacements; 256-bit symmetric encryption is retained.
 
 | Purpose | Mechanism | Source |
 |---|---|---|
-| Session encryption | TLS 1.3, X25519MLKEM768 only, both sides pinned to enrolled device keys | `crypto/tls` |
+| Session encryption | QUIC with TLS 1.3, X25519MLKEM768 only, both sides pinned to enrolled device keys. Identical on local, direct and relayed paths | `crypto/tls`, `quic-go` |
 | Family membership in each session | Both sides also prove possession of the shared family key, bound to that session | HMAC-SHA-256 over the TLS exporter |
 | Device identity for sessions | ML-DSA-65 (FIPS 204) transport key in the OS key store, usable while the vault is locked | `crypto/mldsa` |
 | Record signatures | A second ML-DSA-65 key, available only while the vault is open | `crypto/mldsa` |
@@ -167,10 +203,13 @@ Scanning a new code on each device restores the independent protection, and is o
 - A peer with an unexpected certificate was refused.
 - A 32-byte vault key wrapped with HPKE occupies 1,168 bytes per receiving device.
 - An ML-DSA-65 signature is 3,309 bytes.
+- A QUIC session with the same keys worked over a DERP relay and over direct UDP, all on one machine. 262,144 bytes were echoed
+  correctly, no plaintext appeared in the relayed packets, and a wrong device was refused through the relay. Real
+  routers, mobile networks and iOS have **not** been tested.
 
 **Protected against:** recording traffic now and decrypting it later with a quantum computer, a hostile
-network, a stolen locked device (subject to master password strength), and a carrier that stores or
-withholds records.
+network, a stolen locked device (subject to master password strength), and a relay operator
+who tries to read or alter records. An operator can still delay or block them.
 
 **Not protected against:** malware on an unlocked device, or a member who copies passwords before being
 removed. Removing a member changes the vault key for future records only. The passwords that member
@@ -182,19 +221,20 @@ Upgrading it breaks the protocol and is a separate choice (VD-12).
 
 ## 6. Phases
 
-Table 3. Each phase ends with a check that can fail. No durations are given, because the size of phase 5
+Table 4. Each phase ends with a check that can fail. No durations are given, because the size of phase 5
 depends on the outcome of phase 0.
 
 | Phase | Content | Exit check |
 |---|---|---|
-| 0. Trials | Wails app on a physical iPhone calling Go, Keychain and Face ID, and connecting to a Mac and a PC over the local network. Discovery on all three systems. | Post-quantum session between iPhone, Mac and PC. Otherwise adopt the fallback in VD-03. |
+| 0. Trials | Wails app on a physical iPhone calling Go, Keychain and Face ID, and connecting to a Mac and a PC over the local network. Discovery on all three systems. A relay on a public server. | Post-quantum session between iPhone, Mac and PC on the local network, and through the relay with the iPhone on mobile data. Otherwise adopt the fallback in VD-03. |
 | 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly |
-| 2. `peer` | Key pairs, family key, enrolment by QR and text, sessions, clock comparison, removal | Tests refuse a wrong device, a wrong family key, a reused or expired code, an unapproved join and tampering |
+| 2. `peer` | Key pairs, family key, enrolment by QR and text, sessions, clock comparison, removal; local network and relay paths; the relay program | Tests refuse a wrong device, a wrong family key, a reused or expired code, an unapproved join and tampering |
 | 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries, after a network split and with wrong clocks |
 | 4. Vault core and desktop app | Encryption at rest, entries, merge, import, sharing; macOS and Windows | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal |
-| 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with at least two iPhones or iPads added, including after suspension |
+| 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with at least two iPhones or iPads added, including after suspension and on mobile data |
+| 5b. Direct connections | STUN, hole punching, router port opening | Direct path between two home networks; automatic return to the relay when it is blocked |
 | 6. Release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated |
-| 7. Later | iOS AutoFill, always-on carrier, browser extension | Decided separately |
+| 7. Later | iOS AutoFill, encrypted mailbox, joining at a distance, browser extension | Decided separately |
 
 Real passwords should not be stored in the vault before phase 6 is complete. KeePassXC with KeeShare is an
 existing option for sharing entries in the meantime (NOT VERIFIED for current iOS support).
@@ -207,7 +247,8 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
 | No iOS AutoFill in v1 | Family members may not adopt the app | Decide early (VD-06); shared storage location prepared from the start |
 | Defect in the new sync or encryption code | Lost or exposed passwords | Standard-library primitives, randomised tests, backups, external review |
 | A device clock is wrong | An older password is shown as current | Clock comparison and warning; competing values kept |
-| Devices rarely on the same network at the same time | Stale entries on phones; removals reach some devices late | Show last sync time; optional carrier (VD-04) |
+| Devices rarely online at the same time | Stale entries on phones; removals reach some devices late | Keep one Mac or PC on; show last sync time; later mailbox (VD-27) |
+| Relay unavailable, abused or abandoned | No sync between networks | Local sync continues; relay admits only registered devices; relay address is configurable |
 | Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup in v1 |
 
 ## 8. Sources
@@ -218,4 +259,8 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
 - [A1] Apple, TN3179 *Understanding local network privacy*,
   <https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy>, read through search excerpts only.
 - [B1] Bitwarden mobile issue 2389, <https://github.com/bitwarden/mobile/issues/2389>, on Argon2id in iOS AutoFill, read through search excerpts only.
+- [T1] Tailscale source v1.106.8 (2026-12-21): `LICENSE`, `derp/derp.go`, `cmd/derper/README.md`, `net/portmapper`, <https://github.com/tailscale/tailscale>.
+- [N1] *Challenging Tribal Knowledge: Large Scale Measurement Campaign on Decentralized NAT Traversal*, <https://arxiv.org/pdf/2510.27500>:
+  70% ± 7.1%, for peers that reached the hole-punching stage. Read through search excerpts only.
+- [A2] Apple Developer Forums, threads 655920 and 693199, <https://developer.apple.com/forums/thread/693199>, on multicast. Read through search excerpts only.
 - Package facts: `go doc` for Go 1.27.1. Code facts: this repository at `d7d144c`.

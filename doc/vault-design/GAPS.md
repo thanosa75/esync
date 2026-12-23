@@ -23,13 +23,17 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-09 | Sync is one-way, between one sender and one receiver. Two-way sync is an explicit non-goal (`NG-01`), and multi-way sync goes further. It was deferred for lack of a conflict model (`DEF-01`). | New `replica` package with its own specification | L |
 | GAP-10 | Devices have no lasting identity. Each run needs a new code, and `CON-05` rules out key files. | New `peer` package. `CON-05` continues to apply to the CLI only | L |
 | GAP-11 | A device cannot be found again after its address changes. mDNS was deferred (`DEF-06`). | Last known address, local discovery and manual address | M |
-| GAP-12 | Only devices on the same network can sync (`NG-04`). | Accept for v1, or add a carrier (VD-04) | S or L |
+| GAP-12 | Devices on different networks cannot connect; the CLI excludes this (`NG-04`). | DERP relay in v1, then direct connections (README section 4) | L |
 | GAP-13 | An immutable record history grows without limit, and ML-DSA-65 adds 3,309 bytes to each record. | Compaction once all active devices hold the records, with a rule for absent devices (VD-18), or one signature per batch | M |
 | GAP-14 | Two administering devices could change membership at the same time while offline. | One administering device per shared vault in v1, transferable and recoverable (VD-07) | M |
 | GAP-30 | Pairing is between two machines. Pairing every pair among 20 devices would take 190 codes. | Signed member list that spreads with the records; each device pairs once | M |
 | GAP-31 | With many devices, a removal reaches some of them late. Until then they still accept the removed device. | Exchange the member list before records in every session; show which devices have not yet confirmed a removal | M |
 | GAP-32 | Many phones and PCs could all connect to each other at once. | Limit concurrent sessions and prefer devices that are switched on; measure with 25 simulated devices | S |
 | GAP-33 | Records need trustworthy times, but devices work offline and their clocks can be wrong. | Timestamps plus links to replaced versions; clock comparison at each sync | S |
+| GAP-36 | A relay needs a server with a public address, a domain name and regular updates. DERP's own documentation warns that running it needs networking expertise [T1]. | Owner names a host (VD-25); simple installation and monitoring | M |
+| GAP-37 | By default a DERP server accepts any client. Its built-in check depends on Tailscale, or on an admission URL whose failure setting admits clients by default [T1]. | Small relay program around the DERP server package that admits only registered devices | M |
+| GAP-38 | The DERP and QUIC packages bring many dependencies, and the current Tailscale release needs Go 1.27.4 (esync uses 1.27.1). API stability for outside users is NOT VERIFIED. | Separate module for `peer`; pinned version; DERP kept behind a small interface | M |
+| GAP-39 | UPnP discovery uses multicast, which needs an Apple entitlement on iOS [A2]. It also has no use on mobile data. | Port mapping on Mac and PC only; one reachable side is sufficient for a direct connection | S |
 
 ## 3. Security gaps
 
@@ -61,4 +65,4 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 `peer` can build on existing code: `paircode`, `channel`, `handshake`, `record`, `wire`, `obs` and `fault` compile for macOS arm64
 and Windows amd64 and arm64 (checked 2026-12-23 with `go vet`; not executed on those systems).
 
-References [W1], [A1] and [B1] are listed in [README.md](README.md), section 8.
+References [W1], [A1], [A2], [B1] and [T1] are listed in [README.md](README.md), section 8.
