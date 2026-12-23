@@ -1,0 +1,58 @@
+# Gaps between the current code and the goals
+
+Status: **draft for owner review**, 2026-12-23, against `main` at `d7d144c`.
+Size compares scope only: **S** a contained change, **M** several files, **L** a new subsystem.
+
+## 1. Library gaps
+
+| ID | Finding | Evidence | Needed | Size |
+|---|---|---|---|---|
+| GAP-01 | The module cannot be fetched by another program, and its packages are not importable. | `module esync` in `go.mod`; all packages are under `internal/` | Rename to `github.com/thanosa75/esync`; add public packages | M |
+| GAP-02 | The repository is public but has no licence, so others have no clear right to use the library. | No `LICENSE` file; GitHub reports none | Owner chooses a licence | S |
+| GAP-03 | Callers cannot cancel. `Run` builds its context from `context.Background()`. | `sender/run.go:151`, `receiver/run.go:355` | Derive from the caller's context | S |
+| GAP-04 | `Run` installs signal handlers and prints directly, including the pairing code. | `sender/run.go:145,154`, `receiver/run.go:410,554` | Move both to the CLI; return the code through a callback | S |
+| GAP-05 | `Run` returns an exit code and a summary; the cause is only logged. | `sender/run.go:31`, `receiver/run.go:350` | Return an error; map it to an exit code in the CLI | S |
+| GAP-06 | Fatal-error handling and the root log context are process-wide, and the CLI's handler calls `os.Exit`. | `obs/goroutine.go`, `cli.go:205` | Scope them to one operation | M |
+| GAP-07 | CI builds but runs no tests, and every push to `main` replaces the `latest` release. No versions exist. | `.github/workflows/build.yml`; R-01 in the ROI review | Run `make ci` in CI; tag versions | S |
+| GAP-08 | `transfer` cannot receive on Windows: `fsx.FreeBytes` is undefined there. The vault is unaffected. | `GOOS=windows go build`: only `internal/receiver` and the root program fail | Decide whether `transfer` supports Windows (VD-11) | M |
+
+## 2. Sync gaps
+
+| ID | Finding | Needed | Size |
+|---|---|---|---|
+| GAP-09 | Two-way sync is an explicit non-goal (`NG-01`) and deferred for lack of a conflict model (`DEF-01`). | New `replica` package with its own specification | L |
+| GAP-10 | Devices have no lasting identity. Each run needs a new code, and `CON-05` rules out key files. | New `peer` package. `CON-05` continues to apply to the CLI only | L |
+| GAP-11 | A device cannot be found again after its address changes. mDNS was deferred (`DEF-06`). | Last known address, local discovery and manual address | M |
+| GAP-12 | Only devices on the same network can sync (`NG-04`). | Accept for v1, or add a carrier (VD-04) | S or L |
+| GAP-13 | An immutable record history grows without limit, and ML-DSA-65 adds 3,309 bytes to each record. | Compaction once all devices hold the records, or one signature per batch | M |
+| GAP-14 | Two administering devices could change membership at the same time while offline. | One administering device per shared vault in v1, transferable and recoverable (VD-07) | M |
+
+## 3. Security gaps
+
+| ID | Finding | Needed | Size |
+|---|---|---|---|
+| GAP-15 | The current handshake uses X25519 only. | `peer` uses hybrid TLS 1.3. CLI upgrade is VD-12 | M |
+| GAP-16 | Go does not let a program choose the TLS 1.3 cipher. The trial negotiated AES-128-GCM. | Accept: entries inside are already encrypted with AES-256-GCM. If a 256-bit session cipher is mandatory, a separate record layer is required (VD-08) | S |
+| GAP-17 | Derived keys are not fully wiped from memory after use (R-21 in the ROI review). Go and JavaScript strings cannot be wiped reliably. | Keep secrets in byte slices, shorten their lifetime, state the limit honestly | M |
+| GAP-18 | There is no storage for long-lived secrets. | Transport key in the OS key store, usable while locked; vault and record-signing keys wrapped under Argon2id | M |
+| GAP-19 | Releases are unsigned. For a password manager, a replaced binary defeats every other control. | Signing identities, protected release process, verified updates | M |
+| GAP-20 | Nobody independent has reviewed the design. | External review before real use | L |
+
+## 4. Platform gaps
+
+| ID | Finding | Needed | Size |
+|---|---|---|---|
+| GAP-21 | Wails iOS support is experimental [W1]. | Phase 0 trial and native fallback (VD-03) | M |
+| GAP-22 | iOS builds need a Mac with full Xcode [W1]. The current development machine runs Linux, so the iOS build of the reusable packages is **NOT VERIFIED**. | A Mac, an iPhone and Apple Developer Program membership | S |
+| GAP-23 | On iOS, sending or receiving UDP multicast needs an entitlement from Apple; ordinary Bonjour with a declared service type does not [A1]. The simulator does not reproduce the permission behaviour [A1]. | Use the system Bonjour interface instead of a Go multicast library; declare the usage reason and service type | M |
+| GAP-24 | iOS suspends apps, so an iPhone cannot be relied on to accept connections. | iPhone connects outwards when opened | S |
+| GAP-25 | AutoFill on iOS is a separate native extension and cannot be a Wails window. Its memory is limited; Bitwarden users reported failures with Argon2id near 64 MB [B1]. The often quoted 120 MB limit was not found in Apple documentation. | Swift extension that reads a shared container and unlocks through the Keychain without running Argon2id | L |
+| GAP-26 | Wails stores iOS data in the app's own directory, which an AutoFill extension cannot read. | Use a shared app-group container from the first iOS build | S |
+| GAP-27 | Save dialogs return an error on iOS [W1]. | Backup and recovery kit use the share sheet | S |
+| GAP-28 | The Wails clipboard documentation does not mention expiry or local-only options. | Small native helper for each platform | S |
+| GAP-29 | Wails documents that native web view libraries limit cross-compilation. | macOS and Windows build machines in CI | M |
+
+`peer` can build on existing code: `paircode`, `channel`, `handshake`, `record`, `wire`, `obs` and `fault` compile for macOS arm64
+and Windows amd64 and arm64 (checked 2026-12-23 with `go vet`; not executed on those systems).
+
+References [W1], [A1] and [B1] are listed in [README.md](README.md), section 8.

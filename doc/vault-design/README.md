@@ -1,0 +1,185 @@
+# Sync library and family vault: high-level plan
+
+| | |
+|---|---|
+| Status | **Draft for owner review.** Nothing described as proposed is implemented. |
+| Version | 0.1, 2026-12-23 |
+| Audience | Project owner |
+| Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
+| Companions | [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
+
+## 1. Summary
+
+The file-transfer engine in esync should become an importable library, but it cannot serve as the
+sync engine of a password manager. It copies one directory tree once, in one direction, between
+machines that have no lasting identity. A shared family vault needs repeated two-way sync, conflict
+handling and enrolled devices.
+
+The plan therefore proposes three public packages in this repository and one application built on two
+of them:
+
+- `transfer`: the existing engine behind a library API.
+- `peer`: device identity, pairing and post-quantum encrypted sessions. New.
+- `replica`: two-way sync of opaque signed records. New.
+- `apps/vault`: the password manager for iOS, macOS (Apple Silicon) and Windows (amd64, arm64),
+  using `peer` and `replica`.
+
+Post-quantum protection is available from the Go 1.27 standard library, so no custom cryptographic
+primitive is needed. A trial on 2026-12-23 confirmed this (section 5).
+
+The largest risk is iOS. Wails v3 is stable on desktop, but its iOS support is experimental and
+outside its compatibility contract [W1]. The plan tests iOS on a real iPhone before any user interface is
+built, and keeps the vault logic independent of Wails so that a native iOS shell remains possible.
+
+**Requested from the reviewer:** answers to the seven decisions marked *blocking* in
+[DECISIONS.md](DECISIONS.md). Each has a recommended default.
+
+## 2. How the request was interpreted
+
+| Request | Interpretation used here |
+|---|---|
+| "extract the sync part, so it can be used as a library" | Two needs: file transfer for other programs (`transfer`), and the secure sync a vault needs (`peer`, `replica`). |
+| "link and sync entries between same apps, like a shared vault between a family" | Entries are placed in a shared vault with several members. An entry belongs to exactly one vault. Linking one entry to one person is outside v1 (VD-05). |
+| "Post Quantum Encryption secured" | Hybrid X25519 + ML-KEM-768 for every key exchange and key wrap, ML-DSA-65 for signatures, and 256-bit symmetric keys for stored data. |
+| "iOS, Mac Desktop (Apple Silicon) and Windows (intel and/or arm64)" | All three are v1 targets. Linux, Android and Intel Macs are not. |
+
+## 3. Goal 1: what to extract
+
+Table 1. The reusable parts of esync are the pairing code and the transfer engine; two-way sync does not exist yet.
+
+| Package | Source | What it offers a caller | Used by the vault |
+|---|---|---|---|
+| `transfer` | Wraps `internal/sender` and `internal/receiver` | Send or receive a directory, with progress events, cancellation and typed errors | No |
+| `peer` | New; reuses `internal/paircode` | Enrol a device by code, then open mutually authenticated sessions to it | Yes |
+| `replica` | New | Exchange signed records with a peer until both hold the same set | Yes |
+
+Proposed API outline, to be settled during implementation:
+
+```go
+// transfer: one-shot tree copy
+func Send(ctx context.Context, opt SendOptions) (Summary, error)       // opt.OnCode receives the pairing code
+func Receive(ctx context.Context, code string, opt ReceiveOptions) (Summary, error)
+
+// peer: identity, enrolment, sessions
+func (n *Node) Invite(ctx context.Context) (*Invitation, error)        // code or QR on the first device
+func (n *Node) Join(ctx context.Context, code string) (Device, error)  // on the second device
+func (n *Node) Dial(ctx context.Context, d DeviceID) (net.Conn, error)
+
+// replica: knows nothing about passwords; the caller supplies storage and policy
+func (r *Replica) Append(payload []byte, parents []RecordID) (RecordID, error)
+func (r *Replica) Sync(ctx context.Context, conn net.Conn) (Stats, error)
+```
+
+`transfer` keeps the current wire protocol, so the `esync` command stays compatible. What prevents
+library use today is listed in [GAPS.md](GAPS.md), section 1. The main items are the module path, output and
+signal handling inside `Run`, a cancellation context that callers cannot reach, and process-wide
+state in `obs`.
+
+**Alternative rejected:** storing the vault as files and copying them with the existing engine. It
+needs a new pairing code for each run, has no notion of who wrote a file, and overwrites one of two
+concurrent edits.
+
+## 4. Goal 2: the vault
+
+```mermaid
+flowchart TD
+  UI["Wails shell: iOS, macOS, Windows"] --> Core["vault core: entries, merge, encryption"]
+  Core --> Replica["replica: signed record sync"]
+  Core --> Store["local record store"]
+  Replica --> Peer["peer: identity and PQ sessions"]
+  Peer --> Pair["internal/paircode"]
+  CLI["esync CLI"] --> Transfer["transfer"]
+  Transfer --> Engine["internal sender and receiver"]
+  Engine --> Pair
+```
+
+*Figure 1. Arrows mean "depends on". The vault and the CLI share only the pairing code.*
+
+- **Repository layout.** `apps/vault` has its own `go.mod`, so users of the library do not inherit Wails.
+  `apps/vault/core` does not import Wails.
+- **Vaults.** Each person has a personal vault. A shared vault has a member list. Each member may have
+  several devices.
+- **Changes as records.** Each edit is an immutable record, encrypted with the vault key and signed by
+  the device that made it. Each record names the versions it replaces, so concurrent edits are
+  detected without relying on clocks.
+- **Conflicts.** Edits to different fields are merged. Two edits to the same field are both kept and
+  shown to the user. An edit made concurrently with a delete is kept.
+- **Sync.** Two devices compare the last record number they hold from each author and send what is
+  missing. Records are ciphertext, so a desktop can sync while its vault is locked. This requires a transport key
+  that is separate from the keys protected by the master password (section 5).
+- **Topology.** iOS suspends background apps, so an iPhone starts the connection when the app is opened.
+  A Mac or PC that is switched on acts as the meeting point. Two iPhones sync directly only while both
+  apps are open. An always-on carrier that sees only ciphertext is a later option (VD-04).
+
+## 5. Security design
+
+Table 2. Only key exchange and signatures need post-quantum replacements; 256-bit symmetric encryption is retained.
+
+| Purpose | Mechanism | Source |
+|---|---|---|
+| Session encryption | TLS 1.3, X25519MLKEM768 only, both sides pinned to enrolled device keys | `crypto/tls` |
+| Device identity for sessions | ML-DSA-65 (FIPS 204) transport key in the OS key store, usable while the vault is locked | `crypto/mldsa` |
+| Record signatures | A second ML-DSA-65 key, available only while the vault is open | `crypto/mldsa` |
+| Giving a member the vault key | HPKE with MLKEM768-X25519 | `crypto/hpke` |
+| Entry encryption | AES-256-GCM, a separate random key per vault and per key generation | `crypto/aes`, `crypto/cipher` |
+| Unlocking on a device | Argon2id over the master password, wrapping random keys; Face ID or Touch ID optional | `golang.org/x/crypto/argon2`, OS key store |
+| First pairing | The 128-bit single-use code authenticates both device keys, bound to the TLS session | `internal/paircode`, TLS exporter |
+
+**Trial results.** Run on Linux amd64 with Go 1.27.1, in throwaway code outside the repository:
+
+- Mutual TLS 1.3 with ML-DSA-65 self-signed certificates and X25519MLKEM768 completed, and both sides
+  derived the same exporter value.
+- A peer with an unexpected certificate was refused.
+- A 32-byte vault key wrapped with HPKE occupies 1,168 bytes per receiving device.
+- An ML-DSA-65 signature is 3,309 bytes.
+
+**Protected against:** recording traffic now and decrypting it later with a quantum computer, a hostile
+network, a stolen locked device (subject to master password strength), and a carrier that stores or
+withholds records.
+
+**Not protected against:** malware on an unlocked device, or a member who copies passwords before being
+removed. Removing a member changes the vault key for future records only. The passwords that member
+could read must be changed at their websites, and the app should list them.
+
+**Existing CLI.** Its handshake uses X25519, which a quantum computer would break. The 128-bit pairing
+secret is also mixed into the keys, so recorded traffic stays protected unless the code leaked too.
+Upgrading it breaks the protocol and is a separate choice (VD-12).
+
+## 6. Phases
+
+Table 3. Each phase ends with a check that can fail. No durations are given, because the size of phase 5
+depends on the outcome of phase 0.
+
+| Phase | Content | Exit check |
+|---|---|---|
+| 0. Trials | Wails app on a physical iPhone calling Go, Keychain and Face ID, and connecting to a Mac and a PC over the local network. Discovery on all three systems. | Post-quantum session between iPhone, Mac and PC. Otherwise adopt the fallback in VD-03. |
+| 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; an external sample program sends and receives a tree, and cancels cleanly |
+| 2. `peer` | Identity, enrolment, sessions, revocation check | Wrong device, reused code, expired code and tampering are refused in tests |
+| 3. `replica` | Records, exchange, gap detection | Randomised tests: replicas converge after any order, loss or repetition of exchanges |
+| 4. Vault core and desktop app | Encryption at rest, entries, merge, import, sharing; macOS and Windows | Two-person shared vault works between a Mac and a PC, including conflict and member removal |
+| 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with an iPhone, including after suspension |
+| 6. Release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated |
+| 7. Later | iOS AutoFill, always-on carrier, browser extension | Decided separately |
+
+Real passwords should not be stored in the vault before phase 6 is complete. KeePassXC with KeeShare is an
+existing option for sharing entries in the meantime (NOT VERIFIED for current iOS support).
+
+## 7. Main risks
+
+| Risk | Effect | Response |
+|---|---|---|
+| Wails iOS support changes or proves inadequate | iOS app delayed | Phase 0 trial; core independent of Wails; native SwiftUI fallback |
+| No iOS AutoFill in v1 | Family members may not adopt the app | Decide early (VD-06); shared storage location prepared from the start |
+| Defect in the new sync or encryption code | Lost or exposed passwords | Standard-library primitives, randomised tests, backups, external review |
+| Devices rarely on the same network at the same time | Stale entries on phones | Show last sync time; optional carrier (VD-04) |
+| Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup in v1 |
+
+## 8. Sources
+
+- [W1] Wails v3.1.0 documentation in its repository, tag `v3.1.0`: `docs/mpress/content/status.md`, `faq.md`,
+  `guides/mobile/ios.md`, and `v3/IOS.md`. The websites `wails.io` and `v3.wails.io` returned HTTP 403 to the
+  automated reader, so the repository copy was used.
+- [A1] Apple, TN3179 *Understanding local network privacy*,
+  <https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy>, read through search excerpts only.
+- [B1] Bitwarden mobile issue 2389, <https://github.com/bitwarden/mobile/issues/2389>, on Argon2id in iOS AutoFill, read through search excerpts only.
+- Package facts: `go doc` for Go 1.27.1. Code facts: this repository at `d7d144c`.

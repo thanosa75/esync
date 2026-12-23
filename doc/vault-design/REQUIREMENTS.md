@@ -1,0 +1,86 @@
+# Requirements
+
+Status: **draft for owner review**, 2026-12-23. Keywords MUST, SHOULD and MAY follow `doc/INITIAL_REQS.md` §1.2.
+Origin: **S** = stated by the owner, **D** = derived from a stated requirement, **P** = proposed here.
+These apply to the new packages and the vault. The `esync` CLI keeps its own specification.
+
+## 1. Library
+
+| ID | Requirement | Origin |
+|---|---|---|
+| LIB-01 | Another Go program MUST be able to import the packages with `go get`. | S |
+| LIB-02 | A library call MUST NOT exit the process, install signal handlers, or write to stdout or stderr. | D |
+| LIB-03 | Cancelling the caller's context MUST stop the operation and release its sockets and goroutines. | D |
+| LIB-04 | Several operations MUST be able to run in one process without sharing logs, counters or fatal-error handling. | D |
+| LIB-05 | Failures MUST be returned as errors that expose the existing `E<NNNN>` code. | D |
+| LIB-06 | The CLI MUST use the public `transfer` API and keep its flags, output, exit codes and wire protocol. | D |
+| LIB-07 | The library module MUST NOT depend on Wails, a database or cgo. | P |
+| LIB-08 | Releases MUST carry semantic version tags. The API stays at v0 until the vault has used it. | P |
+
+## 2. Vault functions
+
+| ID | Requirement | Origin |
+|---|---|---|
+| VLT-01 | A user MUST be able to create, edit, search, delete and restore entries (title, username, password, URL, notes, custom fields). | D |
+| VLT-02 | The app MUST generate passwords. | P |
+| VLT-03 | A user MUST be able to create a shared vault, invite a person and remove a person or device. | S |
+| VLT-04 | An entry MUST be movable from a personal vault to a shared vault. | S |
+| VLT-05 | Members MUST have one of three roles: administrator, editor, or reader. | P |
+| VLT-06 | After a removal, the app MUST list the entries the removed member could read. | D |
+| VLT-07 | Earlier values of a password MUST remain recoverable. | P |
+| VLT-08 | The app MUST import a CSV export and create an encrypted backup. | P |
+| VLT-09 | The app MUST produce a recovery kit and MUST prove that it works by a restore test. | P |
+| VLT-10 | Time-based one-time codes (TOTP) MAY be added after v1. | P |
+
+## 3. Sync
+
+| ID | Requirement | Origin |
+|---|---|---|
+| SYN-01 | Two enrolled devices on one network MUST converge on the same records without a new pairing code. | S |
+| SYN-02 | Every device MUST be fully usable offline. | D |
+| SYN-03 | Concurrent edits MUST NOT discard a value without showing it to the user. | D |
+| SYN-04 | Ordering MUST NOT depend on device clocks. | P |
+| SYN-05 | Interrupted sync MUST resume without loss or duplication. | D |
+| SYN-06 | A device MUST detect an altered record and a gap in any author's sequence. Withheld newest records cannot be detected by this means; SYN-07 makes them visible as an old sync time. | D |
+| SYN-07 | The app MUST show, for each device, when it last synced. | P |
+| SYN-08 | A device MUST be able to exchange records while its vault is locked. | P |
+
+## 4. Security
+
+| ID | Requirement | Origin |
+|---|---|---|
+| SEC-V01 | Every key exchange and key wrap MUST be hybrid X25519 + ML-KEM-768. A peer offering only classical exchange MUST be refused. | S |
+| SEC-V02 | Device identities and records MUST be signed with ML-DSA-65. | S |
+| SEC-V03 | Stored entries, including titles and URLs, MUST be encrypted with AES-256-GCM or stronger. | S |
+| SEC-V04 | The algorithm set MUST be identified by a version in every record and session, so it can be replaced. | D |
+| SEC-V05 | The master password MUST be processed with Argon2id. Parameters are chosen per device and stored with the wrapped key. | P |
+| SEC-V06 | Enrolment MUST use a single-use code that expires, and MUST be confirmed on the inviting device. | D |
+| SEC-V07 | Removing a member MUST replace the vault key. A device that has learned of the removal MUST NOT write under the old key. Offline devices may still do so until they sync, and the removed member could read those records if they obtained them. | D |
+| SEC-V08 | The vault MUST lock after inactivity, on system sleep and on request. | P |
+| SEC-V09 | Secrets MUST NOT appear in logs, crash reports or window titles. | D |
+| SEC-V10 | The interface MUST receive a password only when the user reveals that entry. Copying MUST be done outside the web view. | P |
+| SEC-V11 | The app MUST clear a copied password after a set time, and exclude it from clipboard history and cross-device clipboard where the system allows. | P |
+| SEC-V12 | Production builds MUST load no remote content, apply a strict content security policy and disable web view inspection. | P |
+| SEC-V13 | An independent security review MUST precede use with real passwords. | P |
+
+Metadata remains visible to anyone holding a device's store or a carrier: device identifiers, vault identifiers, record
+counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.
+
+## 5. Platforms
+
+| ID | Requirement | Origin |
+|---|---|---|
+| PLT-01 | v1 MUST run on iOS, macOS on Apple Silicon, and Windows on amd64 and arm64. | S |
+| PLT-02 | The interface MUST use Wails v3 on macOS and Windows. | S |
+| PLT-03 | iOS MUST use Wails v3 if the phase 0 trial passes; otherwise a native shell over the same Go core. | D |
+| PLT-04 | The vault core MUST build and be tested without Wails. | P |
+| PLT-05 | Published builds MUST be signed: Apple signing and notarisation for macOS, Apple distribution for iOS, code signing for Windows. | D |
+| PLT-06 | The layout MUST work on a phone screen and by touch, keyboard and screen reader. | P |
+
+Proposed capacity target: 5,000 entries and 10 devices per shared vault. If every entry had 10 versions, signatures alone
+would need about 165 MB (50,000 × 3,309 bytes), so compaction or batch signing is needed at that size (GAP-13).
+
+## 6. Outside v1
+
+Linux, Android and Intel Mac apps; browser extensions; attachments; passkeys; web access; accounts or a hosted service;
+sharing a single entry outside a shared vault; synchronisation over the internet, unless VD-04 is answered otherwise.
