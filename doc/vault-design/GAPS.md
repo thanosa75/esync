@@ -20,12 +20,15 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 
 | ID | Finding | Needed | Size |
 |---|---|---|---|
-| GAP-09 | Two-way sync is an explicit non-goal (`NG-01`) and deferred for lack of a conflict model (`DEF-01`). | New `replica` package with its own specification | L |
+| GAP-09 | Sync is one-way, between one sender and one receiver. Two-way sync is an explicit non-goal (`NG-01`), and multi-way sync goes further. It was deferred for lack of a conflict model (`DEF-01`). | New `replica` package with its own specification | L |
 | GAP-10 | Devices have no lasting identity. Each run needs a new code, and `CON-05` rules out key files. | New `peer` package. `CON-05` continues to apply to the CLI only | L |
 | GAP-11 | A device cannot be found again after its address changes. mDNS was deferred (`DEF-06`). | Last known address, local discovery and manual address | M |
 | GAP-12 | Only devices on the same network can sync (`NG-04`). | Accept for v1, or add a carrier (VD-04) | S or L |
-| GAP-13 | An immutable record history grows without limit, and ML-DSA-65 adds 3,309 bytes to each record. | Compaction once all devices hold the records, or one signature per batch | M |
+| GAP-13 | An immutable record history grows without limit, and ML-DSA-65 adds 3,309 bytes to each record. | Compaction once all active devices hold the records, with a rule for absent devices (VD-18), or one signature per batch | M |
 | GAP-14 | Two administering devices could change membership at the same time while offline. | One administering device per shared vault in v1, transferable and recoverable (VD-07) | M |
+| GAP-30 | Pairing is between two machines. Pairing every pair among 20 devices would take 190 codes. | Signed member list that spreads with the records; each device pairs once | M |
+| GAP-31 | With many devices, a removal reaches some of them late. Until then they still accept the removed device. | Exchange the member list before records in every session; show which devices have not yet confirmed a removal | M |
+| GAP-32 | Many phones and PCs could all connect to each other at once. | Limit concurrent sessions and prefer devices that are switched on; measure with 25 simulated devices | S |
 
 ## 3. Security gaps
 

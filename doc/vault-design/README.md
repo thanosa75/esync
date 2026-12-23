@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.1, 2026-12-23 |
+| Version | 0.2, 2026-12-23. Revised for multi-way sync across a family of 6 to 20 devices |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
 | Companions | [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
@@ -12,7 +12,7 @@
 
 The file-transfer engine in esync should become an importable library, but it cannot serve as the
 sync engine of a password manager. It copies one directory tree once, in one direction, between
-machines that have no lasting identity. A shared family vault needs repeated two-way sync, conflict
+machines that have no lasting identity. A shared family vault needs repeated multi-way sync, conflict
 handling and enrolled devices.
 
 The plan therefore proposes three public packages in this repository and one application built on two
@@ -20,7 +20,7 @@ of them:
 
 - `transfer`: the existing engine behind a library API.
 - `peer`: device identity, pairing and post-quantum encrypted sessions. New.
-- `replica`: two-way sync of opaque signed records. New.
+- `replica`: multi-way sync of opaque signed records among any number of enrolled devices. New.
 - `apps/vault`: the password manager for iOS, macOS (Apple Silicon) and Windows (amd64, arm64),
   using `peer` and `replica`.
 
@@ -43,15 +43,18 @@ built, and keeps the vault logic independent of Wails so that a native iOS shell
 | "Post Quantum Encryption secured" | Hybrid X25519 + ML-KEM-768 for every key exchange and key wrap, ML-DSA-65 for signatures, and 256-bit symmetric keys for stored data. |
 | "iOS, Mac Desktop (Apple Silicon) and Windows (intel and/or arm64)" | All three are v1 targets. Linux, Android and Intel Macs are not. |
 
+The expected family has 3 to 10 phones and tablets and 3 to 10 laptops and PCs, so 6 to 20 devices. Any of them may
+edit at any time, and they are rarely all online together. The design target is 25 devices per shared vault.
+
 ## 3. Goal 1: what to extract
 
-Table 1. The reusable parts of esync are the pairing code and the transfer engine; two-way sync does not exist yet.
+Table 1. The reusable parts of esync are the pairing code and the transfer engine; multi-way sync does not exist yet.
 
 | Package | Source | What it offers a caller | Used by the vault |
 |---|---|---|---|
 | `transfer` | Wraps `internal/sender` and `internal/receiver` | Send or receive a directory, with progress events, cancellation and typed errors | No |
 | `peer` | New; reuses `internal/paircode` | Enrol a device by code, then open mutually authenticated sessions to it | Yes |
-| `replica` | New | Exchange signed records with a peer until both hold the same set | Yes |
+| `replica` | New | Bring a group of devices to the same set of signed records, through exchanges between any two of them | Yes |
 
 Proposed API outline, to be settled during implementation:
 
@@ -102,14 +105,18 @@ flowchart TD
 - **Changes as records.** Each edit is an immutable record, encrypted with the vault key and signed by
   the device that made it. Each record names the versions it replaces, so concurrent edits are
   detected without relying on clocks.
-- **Conflicts.** Edits to different fields are merged. Two edits to the same field are both kept and
+- **Conflicts.** Edits to different fields are merged. Competing edits to the same field, from any number of devices, are all kept and
   shown to the user. An edit made concurrently with a delete is kept.
-- **Sync.** Two devices compare the last record number they hold from each author and send what is
-  missing. Records are ciphertext, so a desktop can sync while its vault is locked. This requires a transport key
+- **Multi-way sync.** There is no master copy. Any two devices that meet compare the last record number they hold
+  from *every* author and exchange what is missing, including records written by third devices. Changes therefore
+  spread through the family: a phone can receive a tablet's edit from a PC without ever meeting the tablet.
+- **Joining once.** A new device pairs by code with one device. The signed member list then spreads like any other
+  record, so the other devices accept it without further codes. Twenty devices need 19 pairings instead of 190.
+- **Locked vaults.** Records are ciphertext, so a desktop can sync while its vault is locked. This requires a transport key
   that is separate from the keys protected by the master password (section 5).
 - **Topology.** iOS suspends background apps, so an iPhone starts the connection when the app is opened.
-  A Mac or PC that is switched on acts as the meeting point. Two iPhones sync directly only while both
-  apps are open. An always-on carrier that sees only ciphertext is a later option (VD-04).
+  Any Mac or PC of a member that is switched on acts as a meeting point, and there may be
+  several. Two iPhones sync directly only while both apps are open. An always-on carrier that sees only ciphertext is a later option (VD-04).
 
 ## 5. Security design
 
@@ -155,9 +162,9 @@ depends on the outcome of phase 0.
 | 0. Trials | Wails app on a physical iPhone calling Go, Keychain and Face ID, and connecting to a Mac and a PC over the local network. Discovery on all three systems. | Post-quantum session between iPhone, Mac and PC. Otherwise adopt the fallback in VD-03. |
 | 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; an external sample program sends and receives a tree, and cancels cleanly |
 | 2. `peer` | Identity, enrolment, sessions, revocation check | Wrong device, reused code, expired code and tampering are refused in tests |
-| 3. `replica` | Records, exchange, gap detection | Randomised tests: replicas converge after any order, loss or repetition of exchanges |
-| 4. Vault core and desktop app | Encryption at rest, entries, merge, import, sharing; macOS and Windows | Two-person shared vault works between a Mac and a PC, including conflict and member removal |
-| 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with an iPhone, including after suspension |
+| 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries and after a network split |
+| 4. Vault core and desktop app | Encryption at rest, entries, merge, import, sharing; macOS and Windows | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal |
+| 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with at least two iPhones or iPads added, including after suspension |
 | 6. Release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated |
 | 7. Later | iOS AutoFill, always-on carrier, browser extension | Decided separately |
 
@@ -171,7 +178,7 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
 | Wails iOS support changes or proves inadequate | iOS app delayed | Phase 0 trial; core independent of Wails; native SwiftUI fallback |
 | No iOS AutoFill in v1 | Family members may not adopt the app | Decide early (VD-06); shared storage location prepared from the start |
 | Defect in the new sync or encryption code | Lost or exposed passwords | Standard-library primitives, randomised tests, backups, external review |
-| Devices rarely on the same network at the same time | Stale entries on phones | Show last sync time; optional carrier (VD-04) |
+| Devices rarely on the same network at the same time | Stale entries on phones; removals reach some devices late | Show last sync time; optional carrier (VD-04) |
 | Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup in v1 |
 
 ## 8. Sources

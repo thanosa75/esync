@@ -13,7 +13,7 @@ Status: **all open**, 2026-12-23. Reply with "accept all" or list the exceptions
 | VD-04 | Must sync work away from home in v1? | No. Same network in v1; design records so that an always-on carrier can hold ciphertext later | Yes: a carrier becomes part of v1 and someone must run it. A home VPN with a manual address also works without new code. | 3 |
 | VD-05 | What does "link entries" mean? | Move an entry into a shared vault | Share individual entries with chosen people. This needs a key and member list per entry and a more complex interface. | 3 |
 | VD-06 | Is iOS AutoFill required for v1? | No, but it is the first item after v1, and storage is prepared for it | Yes: adds a Swift extension to v1. Better adoption, larger iOS work. | 5 |
-| VD-07 | Who manages a shared vault? | One administering device, transferable, with a printed recovery kit | Several administrators. Requires rules for conflicting offline membership changes. | 3 |
+| VD-07 | Who manages a shared vault? | One administering device adds people, removes people or devices, and changes the key. It is transferable and has a printed recovery kit. Members add their own further devices from a device they already have. All other edits and sync work without it. | Several administrators. Requires rules for conflicting offline membership changes. | 3 |
 
 ## 2. Recommended defaults, not blocking
 
@@ -28,6 +28,8 @@ Status: **all open**, 2026-12-23. Reply with "accept all" or list the exceptions
 | VD-14 | Interface technology | TypeScript with Svelte | Small output and an existing Wails template. React is equally possible if preferred. |
 | VD-15 | Distribution | TestFlight during testing; decide on the App Store at phase 6 | Avoids store review during development. |
 | VD-16 | Product name | "esync vault" as a working name | Needed before app identifiers are registered. |
+| VD-17 | May a family device carry vaults its owner cannot open? | Not in v1; only devices of a vault's members carry it | Simpler, and hides activity in personal vaults. Consequence: a person with only a phone and tablet must open both to sync a personal vault. |
+| VD-18 | When does an absent device stop holding back history cleanup? | After 90 days. On return it receives a fresh copy, and its unsent edits are merged | Among up to 20 devices, one forgotten in a drawer is likely. |
 
 ## 3. Changes to existing project rules
 

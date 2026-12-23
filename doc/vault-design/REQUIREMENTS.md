@@ -36,7 +36,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 
 | ID | Requirement | Origin |
 |---|---|---|
-| SYN-01 | Two enrolled devices on one network MUST converge on the same records without a new pairing code. | S |
+| SYN-01 | All enrolled devices of a vault MUST converge on the same records, whichever devices meet and in whatever order. | S |
 | SYN-02 | Every device MUST be fully usable offline. | D |
 | SYN-03 | Concurrent edits MUST NOT discard a value without showing it to the user. | D |
 | SYN-04 | Ordering MUST NOT depend on device clocks. | P |
@@ -44,6 +44,10 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SYN-06 | A device MUST detect an altered record and a gap in any author's sequence. Withheld newest records cannot be detected by this means; SYN-07 makes them visible as an old sync time. | D |
 | SYN-07 | The app MUST show, for each device, when it last synced. | P |
 | SYN-08 | A device MUST be able to exchange records while its vault is locked. | P |
+| SYN-09 | A device MUST pass on records written by other members' devices, so that two devices need not meet directly. | S |
+| SYN-10 | A device MUST join by pairing with one authorised device. Every other member device MUST then accept it without a new code. | D |
+| SYN-11 | No single device may be required for ordinary edits and sync. Only membership changes MAY depend on the administering device. | D |
+| SYN-12 | A device that has been away for a long time MUST NOT block history cleanup indefinitely, and its own unsent edits MUST survive its return. | D |
 
 ## 4. Security
 
@@ -77,7 +81,8 @@ counts, sizes and causal order. The store must not contain entry titles or URLs 
 | PLT-05 | Published builds MUST be signed: Apple signing and notarisation for macOS, Apple distribution for iOS, code signing for Windows. | D |
 | PLT-06 | The layout MUST work on a phone screen and by touch, keyboard and screen reader. | P |
 
-Proposed capacity target: 5,000 entries and 10 devices per shared vault. If every entry had 10 versions, signatures alone
+Proposed capacity target: 5,000 entries and 25 devices per shared vault. The stated range is 6 to 20 devices (3 to 10 mobile
+and 3 to 10 desktop). Each key change produces one 1,168-byte wrapped key per device, or 29,200 bytes for 25 devices. If every entry had 10 versions, signatures alone
 would need about 165 MB (50,000 × 3,309 bytes), so compaction or batch signing is needed at that size (GAP-13).
 
 ## 6. Outside v1
