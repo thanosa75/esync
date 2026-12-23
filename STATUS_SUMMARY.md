@@ -133,7 +133,7 @@ tree (verified by stashing the fix). `make ci` green, coverage **85.4 %**.
 - **RESOLVED — R-17**: the accepted conn now gets `SetDeadline(HandshakeTimeout)`
   before `handshake.AcceptChannel` and a cleared deadline after
   (`sender/run.go:501`), so a silent on-LAN connector can no longer park the accept
-  loop. Test `sender.TestAcceptDataBoundsChannelJoinRead`. MEMORY MFR-0012. The
+  loop. Test `sender.TestAcceptDataBoundsChannelJoinRead`. CHANGELOG.md MFR-0012. The
   receiver's `dialOneData` comment claiming the sender already bounded this was
   simply wrong — worth noting, since that comment is probably why the gap survived
   earlier review.
@@ -143,7 +143,7 @@ tree (verified by stashing the fix). `make ci` green, coverage **85.4 %**.
   otherwise exit-0 run; it also swallowed a fatal and let `waitDrained` fire early.
   Both cancel sites in `fetch.go` now requeue. Tests
   `receiver.TestFetchCancelledMidFetchRequeues`,
-  `…DuringBackoffRequeues`. MEMORY MFR-0011.
+  `…DuringBackoffRequeues`. CHANGELOG.md MFR-0011.
 - **RESOLVED — R-39 (NEW, `HIGH`, M)**: an item-class error raised between the
   FILE_HEADER and a terminal message left the dead request's chunks unread on the
   wire; the worker then reused the channel and read that tail as the next request's
@@ -152,7 +152,7 @@ tree (verified by stashing the fix). `make ci` green, coverage **85.4 %**.
   "retried" could not retry. Fixed by option **B**: tag the error `desynced`, give
   the item its normal fate, then end the worker so §7.3 rejoins. Tests
   `receiver.TestFetchMidStreamErrorDropsChannel{,WhenRetriesExhausted}`.
-  MEMORY MFR-0014. This makes **R-36** (receiver emits FILE_CANCEL) less urgent:
+  CHANGELOG.md MFR-0014. This makes **R-36** (receiver emits FILE_CANCEL) less urgent:
   FILE_CANCEL could not have fixed this anyway, since `serve()` runs synchronously
   inside `run()` and never reads the channel mid-stream.
 - **RESOLVED — R-40 (NEW, `MED`, S)**: `serve()` reopens by path with a plain
@@ -160,7 +160,7 @@ tree (verified by stashing the fix). `make ci` green, coverage **85.4 %**.
   peer in full — the manifest-digest check fires only once the bytes are already on
   the wire. Identity is now verified on the open fd (`Dev`/`Ino` from the plan
   entry, plus `Mode().IsRegular()`) before the first chunk (`sender/serve.go:116`).
-  Test `sender.TestServeRejectsSwappedFileIdentity`. MEMORY MFR-0013. Note `os.Root`
+  Test `sender.TestServeRejectsSwappedFileIdentity`. CHANGELOG.md MFR-0013. Note `os.Root`
   is NOT the right tool here: `--follow-symlinks` legitimately serves content
   through symlinks that escape the root.
 - **RESOLVED — R-41 (NEW, `MED`, S) — spec erratum**: the digest cache key carried
@@ -169,7 +169,7 @@ tree (verified by stashing the fix). `make ci` green, coverage **85.4 %**.
   file. `ctime_nsec` added to the key, `cacheMagic` v1→v2 (old files discarded by the
   existing version check), and ARCHITECTURE §11.3 amended with a dated erratum block.
   Tests `digest.TestCacheKeyDistinguishesCtimeNsec`,
-  `digest.TestCacheMissesOnMtimePreservingRewrite`. MEMORY MFR-0015.
+  `digest.TestCacheMissesOnMtimePreservingRewrite`. CHANGELOG.md MFR-0015.
 
 ---
 
@@ -179,8 +179,8 @@ tree (verified by stashing the fix). `make ci` green, coverage **85.4 %**.
 - **RESOLVED — R-05**: the `.claude/worktrees/…` stale-`.go` copy is gone; `make check-goroutines` and `make ci` are **green (exit 0, re-run today)**. R-01 (CI workflow still runs only `make dist`) remains open.
 - **Ground truth re-run today:** `gofmt`/`go vet`/`go build` clean; `go test -race -count=1 ./...` **13/13 packages pass**; total coverage **84.7 %** (was 85.0 % at the 09-07 audit — within run noise); check-goroutines clean; E-code catalogue still **71/71** vs §14.2 (one agent's "88" was a loose non-unique count); message catalogue 19/19.
 - **Two new doc-drift items added to Tier 4** (SCAN_PROGRESS never emitted; PING/PONG RTT never reaches the tuner). No Tier 1–3 finding changed status except R-09/R-05 above.
-- **RESOLVED — R-03** (commit `75fbff4`, 2026-09-08): excluded directories are now pruned, not merely dropped — `plan.Build` drops the whole subtree of a sys-set or `--exclude`d directory (silently, no per-child record/count, dominating any rule, order-independent). Tests in `internal/plan/prune_test.go`. See MEMORY.md MFR-0009.
-- **RESOLVED — R-24** (commit `a6d5c6f`, 2026-09-08): a lost data channel is recoverable per §7.3 row 1 — receiver requeues the in-flight file and rejoins with a fresh CHANNEL_JOIN (0.5/2/8 s; exhaustion retires the channel; last-retired-with-work → E3005); sender tolerates servicer loss and keeps answering rejoins. E3005 catalogue/§14.2 wording synced. Tests in `internal/receiver/rejoin_test.go` (F-NET-01-style, real TCP + handshake). See MEMORY.md MFR-0010.
+- **RESOLVED — R-03** (commit `75fbff4`, 2026-09-08): excluded directories are now pruned, not merely dropped — `plan.Build` drops the whole subtree of a sys-set or `--exclude`d directory (silently, no per-child record/count, dominating any rule, order-independent). Tests in `internal/plan/prune_test.go`. See CHANGELOG.md MFR-0009.
+- **RESOLVED — R-24** (commit `a6d5c6f`, 2026-09-08): a lost data channel is recoverable per §7.3 row 1 — receiver requeues the in-flight file and rejoins with a fresh CHANNEL_JOIN (0.5/2/8 s; exhaustion retires the channel; last-retired-with-work → E3005); sender tolerates servicer loss and keeps answering rejoins. E3005 catalogue/§14.2 wording synced. Tests in `internal/receiver/rejoin_test.go` (F-NET-01-style, real TCP + handshake). See CHANGELOG.md MFR-0010.
 - **ITEM 1 (SESSION_RESUME / R-26) — design delivered, code pending sign-off**: `doc/SESSION_RESUME_DESIGN.md` resolves the doc's internal contradictions (E3004-vs-E3007, fresh-handshake-vs-single-use-code, 0x70/`LastSeqSeen` semantics) and pins a concrete contract + change list; implementation awaits confirmation of decisions D1–D4.
 
 ---
@@ -230,7 +230,7 @@ ROI = impact ÷ effort. Tier 1 items each either prevent silent wrong output, ma
 - Impact: receiver dies on E7003 disk-full / E3005 mid-transfer → sender sees EOF → exits 0, prints "ok". The two machines disagree on the outcome — exactly the cross-host inconsistency §14.4 exists to prevent; automation and resume decisions trust a success that was a failure.
 - Evidence: `grep '&wire.Error' internal/` → only `sender/run.go:60` (production). No `peer=true` field is ever emitted in a log (grep confirms).
 
-**R-03 · Excluded directories are not pruned — their contents are transferred** · `HIGH` · M · NEW · **RESOLVED 2026-09-08 by `75fbff4`** (see delta; MEMORY.md MFR-0009)
+**R-03 · Excluded directories are not pruned — their contents are transferred** · `HIGH` · M · NEW · **RESOLVED 2026-09-08 by `75fbff4`** (see delta; CHANGELOG.md MFR-0009)
 - Docs: §10.1 ("directory entries **pruned**, not descended into"), REQ-SCAN-026, REQ-CLI-011. Code: `sender/walk.go` descends into every directory (only `.esync` and — never-set — `skipAbs` are skipped); exclusion runs later in `plan.Build` (`plan.go:115-140`), testing each entry's **final component alone**, and the `Prune` flag it computes is recorded on an `Exclusion` record that nothing ever consumes.
 - Impact: children of `.Trash-1000`, `$RECYCLE.BIN`, `lost+found`, `__MACOSX`, and of any `--exclude dir` survive, get file ids, fold into the manifest digest, and are transferred. Silent wrong output of a P0 scan requirement; the digest is polluted too, so a later fix changes resume identity. (Found independently by two audits.)
 - Evidence: `filter.go:71` comment ("the walker prunes … so its children never reach Build") describes behavior that does not exist; `Exclusion.Prune` (`plan.go:127`) has no consumer; `MatchSystemFile` is called nowhere in `internal/sender`.
@@ -292,7 +292,7 @@ ROI = impact ÷ effort. Tier 1 items each either prevent silent wrong output, ma
 - Docs: §12.4 / REQ-FS-003 ("correctness preserved" via content fallback). Code: a secondary decided while its primary is still in flight is parked by `claimSecondary` (`receiver/decide.go:364-365`) and is only materialised when the primary publishes (`fetch.go:208-212` `registerMaterialised`); if the primary is **skipped** (prior-resume or identical-content skip) it never publishes and the secondary is never linked *or* fetched; a deferred-link failure at `fetch.go:209` is warn-only with no content fallback and no `FilesFailed`.
 - Impact: hardlinked trees onto link-less destinations (FAT/exFAT/FUSE) or after a resume can end with files absent, journal clean, exit 0.
 
-**R-17 · CHANNEL_JOIN/ACCEPT has no read deadline — silent on-LAN connector parks the sender** · `MED` · S · NEW · **RESOLVED 2026-09-22** (see bug-hunt delta; MEMORY.md MFR-0012)
+**R-17 · CHANNEL_JOIN/ACCEPT has no read deadline — silent on-LAN connector parks the sender** · `MED` · S · NEW · **RESOLVED 2026-09-22** (see bug-hunt delta; CHANGELOG.md MFR-0012)
 - Docs: REQ-NET-010 ("no code path may wait forever"). Code: `handshake/channel.go:65` (`io.ReadFull`) and `channel.go:48` have no deadline; keepalive is enabled only after join. A peer that connects and sends nothing parks the accept loop indefinitely; no E-code fires. Add a deadline mirroring `--handshake-timeout`.
 
 **R-18 · Receiver cross-group ordering is not enforced under the concurrent decide pool** · `MED` · M · NEW
@@ -314,7 +314,7 @@ ROI = impact ÷ effort. Tier 1 items each either prevent silent wrong output, ma
 **R-23 · Walk-skip counts never reach the summary or exit code** · `LOW` · S · NEW · **RESOLVED 2026-09-23** (see owner-directed fix pass)
 - Docs: REQ-SCAN-032 (count in final summary, affects exit), §14.6 (exit 1 covers skipped). Code: E6005/6/7 skips go only into `SCAN_COMPLETE.skipped_entries` (`sender/manifest.go:63`); `SESSION_SUMMARY.FilesSkipped` (`run.go:392-396`) omits them, and the exit switch keys on `FilesFailed` only (`run.go:60-70`) → an unreadable subtree prints nothing and exits 0.
 
-**R-24 · Channel-loss handling: a clean close of one data channel is fatal E3005; §7.3 rejoin is absent** · `MED` · M · NEW · **RESOLVED 2026-09-08 by `a6d5c6f`** (see delta; MEMORY.md MFR-0010)
+**R-24 · Channel-loss handling: a clean close of one data channel is fatal E3005; §7.3 rejoin is absent** · `MED` · M · NEW · **RESOLVED 2026-09-08 by `a6d5c6f`** (see delta; CHANGELOG.md MFR-0010)
 - Docs: §7.3 (recoverable row: requeue + CHANNEL_JOIN retry ×3 + retire), REQ-NET-008. Code: no rejoin/retire machinery — `addChannel` is tuner-driven only; a dead channel's fetcher burns per-item `--max-retries` on a wedged conn and a *clean* FIN maps to fatal non-retryable E3005 (`fetch.go:244-254`), the opposite of the doc's recoverable row. The narrow-but-real "one data flow dies, control survives" case degrades to zombie retries or aborts the whole transfer.
 - Status 2026-09-08: **RESOLVED** - recoverable-loss classification + rejoin machinery (commit `a6d5c6f`); tests in `internal/receiver/rejoin_test.go`.
 

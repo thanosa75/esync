@@ -25,7 +25,7 @@ Two things changed how this list is ordered relative to `STATUS_SUMMARY.md`:
 | R-40 | `serve()` TOCTOU: swapped source streamed in full | 2026-09-22 (MFR-0013) |
 | R-41 | Digest-cache `ctime` second-granularity stale hit | 2026-09-22 (MFR-0015) |
 
-Plus this pass: **R-02, R-12, R-13, R-16, R-19, R-22, R-23** — see the session log in `doc/MEMORY.md`.
+Plus this pass: **R-02, R-12, R-13, R-16, R-19, R-22, R-23** — see `CHANGELOG.md`.
 
 ---
 
