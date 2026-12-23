@@ -63,6 +63,8 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | NET-06 | The relay MUST admit only registered devices and limit their traffic. | D |
 | NET-07 | The relay address MUST be configurable, and local sync MUST work without a relay. | P |
 | NET-08 | The relay address of a device MUST differ from its device identifier and change when the family key changes. | P |
+| NET-09 | A new device MUST be able to join from any network, through the relay when there is no local path. | S |
+| NET-10 | The relay MUST admit a joining device only at the temporary address requested by the inviting device, and only until the code expires. | D |
 
 ## 4. Security
 
@@ -84,6 +86,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit family key. Sessions and entry decryption MUST require both. | S |
 | SEC-V15 | The family key MUST NOT appear in a code or on screen. The part used for sessions and the part used for entries MUST be derived separately, and the second MUST be unavailable while the vault is locked. | D |
 | SEC-V16 | Adding a person, removing a person or device, and appointing an administering device MUST be signed with the family signing key. Its private part MUST exist only on the administering device and in the recovery kit. | S |
+| SEC-V17 | When a device joins through the relay, both devices MUST show a matching number derived from both device keys, and the administrator MUST confirm it before approval. | D |
 
 Metadata remains visible to anyone holding a device's store: device identifiers, vault identifiers, record
 counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.
@@ -106,4 +109,4 @@ would need about 165 MB (50,000 × 3,309 bytes), so compaction or batch signing 
 ## 6. Outside v1
 
 Linux, Android and Intel Mac apps; browser extensions; attachments; passkeys; web access; accounts or a hosted service;
-sharing a single entry outside a shared vault; storing records on the relay; joining a device from another network (VD-28).
+sharing a single entry outside a shared vault; storing records on the relay.

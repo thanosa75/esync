@@ -34,6 +34,7 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-37 | By default a DERP server accepts any client. Its built-in check depends on Tailscale, or on an admission URL whose failure setting admits clients by default [T1]. | Small relay program around the DERP server package that admits only registered devices | M |
 | GAP-38 | The DERP and QUIC packages bring many dependencies, and the current Tailscale release needs Go 1.27.4 (esync uses 1.27.1). API stability for outside users is NOT VERIFIED. | Separate module for `peer`; pinned version; DERP kept behind a small interface | M |
 | GAP-39 | UPnP discovery uses multicast, which needs an Apple entitlement on iOS [A2]. It also has no use on mobile data. | Port mapping on Mac and PC only; one reachable side is sufficient for a direct connection | S |
+| GAP-40 | The pairing code holds network addresses and no relay name, and a joining device is not yet registered at the relay. | Built-in or entered relay address; temporary address derived from the code secret; time-limited admission | M |
 
 ## 3. Security gaps
 

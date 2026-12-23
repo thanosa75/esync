@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.5, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: family setup and family signing key |
+| Version | 0.6, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: family setup and family signing key. 0.6: joining from any network |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
 | Companions | [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
@@ -134,7 +134,15 @@ flowchart TD
 3. **A person's further devices.** They join in the same way from any device that person already has.
 4. **Afterwards.** Each device has paired once, with one device. All others accept it when they receive the signed member list.
 
-In v1 both devices must be on the same network while joining (VD-28). The code can be read out or sent as text, so scanning is optional.
+**Joining works from any network.** The code can be scanned, read out or sent as text. The new device tries the local addresses in
+the code and the relay at the same time. Both devices derive a temporary relay address from the secret in the code, so the
+code keeps its present format and length. The app has a default relay built in; a family with its own relay
+enters that address on the new device first. The inviting device asks the relay to admit the temporary address until the code expires.
+
+**A code sent as text can be intercepted.** Both screens therefore show the same six-digit number, computed from the keys of both
+devices after each has committed to its own. The two people compare it, for example by telephone, before the administrator
+approves. A different number, or a new device that shows none, means that somebody else used the code.
+
 After joining, a device stays current if it can sometimes reach at least one up-to-date device, directly or through the relay.
 
 ### Connections between different networks
@@ -244,13 +252,13 @@ depends on the outcome of phase 0.
 |---|---|---|
 | 0. Trials | Wails app on a physical iPhone calling Go, Keychain and Face ID, and connecting to a Mac and a PC over the local network. Discovery on all three systems. A relay on a public server. | Post-quantum session between iPhone, Mac and PC on the local network, and through the relay with the iPhone on mobile data. Otherwise adopt the fallback in VD-03. |
 | 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly |
-| 2. `peer` | Key pairs, family key, enrolment by QR and text, sessions, clock comparison, removal; local network and relay paths; the relay program | Tests refuse a wrong device, a wrong family key, a reused or expired code, an unapproved join and tampering |
+| 2. `peer` | Key pairs, family key, enrolment by QR and text, sessions, clock comparison, removal; local network and relay paths; the relay program | A device joins locally and through the relay. Tests refuse a wrong device, a wrong family key, a reused or expired code, an unapproved join and tampering |
 | 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries, after a network split and with wrong clocks |
 | 4. Vault core and desktop app | Encryption at rest, entries, merge, import, sharing; macOS and Windows | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal |
 | 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with at least two iPhones or iPads added, including after suspension and on mobile data |
 | 5b. Direct connections | STUN, hole punching, router port opening | Direct path between two home networks; automatic return to the relay when it is blocked |
 | 6. Release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated |
-| 7. Later | iOS AutoFill, encrypted mailbox, joining at a distance, browser extension | Decided separately |
+| 7. Later | iOS AutoFill, encrypted mailbox, browser extension | Decided separately |
 
 Real passwords should not be stored in the vault before phase 6 is complete. KeePassXC with KeeShare is an
 existing option for sharing entries in the meantime (NOT VERIFIED for current iOS support).

@@ -9,6 +9,7 @@ Status: **VD-01 and the points in section 0 settled; all others open**, 2026-12-
 |---|---|
 | VD-01 | The transfer engine becomes a library and the `esync` command uses it. The vault gets its own, more granular sync (`peer`, `replica`). |
 | VD-04 | Sync works between different networks in v1, through a relay that cannot read the content, with direct connections where possible. |
+| VD-28 | A device can join from any network in v1. Joining is not limited to the local network. |
 | VD-20 | Sync is multi-way among 6 to 20 devices, which are not all connected to each other at all times. |
 | VD-21 | Each device uses its own key pairs and a shared key. |
 | VD-22 | Records carry timestamps, and devices check their clocks against each other. |
@@ -44,7 +45,6 @@ Status: **VD-01 and the points in section 0 settled; all others open**, 2026-12-
 | VD-24 | Which value is current after independent edits to one field? | The latest timestamp; the others are kept and flagged | Discarding older values is simpler, but a wrong clock could then lose a valid password. |
 | VD-26 | When are direct connections built? | After the relay works on all platforms (phase 5b), not a condition for release | The relay is needed in every case, because hole punching does not always succeed. Records are small. |
 | VD-27 | Should the relay store records for offline devices? | Not in v1 | One Mac or PC left on gives the same result. Storage adds quotas, deletion rules and more metadata on the server. |
-| VD-28 | May a device join from another network? | Not in v1; the joining code contains local addresses only | Joining at home also makes approval safer. Joining through the relay can be added with a longer code. |
 | VD-29 | Relay technology | DERP, not TURN | One service provides both contact and forwarding, over HTTPS, with a Go implementation. TURN is a formal standard but needs a second service for contact. |
 | VD-30 | Is there a family key pair as well as the shared family key? | Yes, for administration only, held by the administering device and the recovery kit | It proves who may change the family and makes replacement of a lost administering device possible. |
 
