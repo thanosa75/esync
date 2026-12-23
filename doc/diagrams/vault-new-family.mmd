@@ -1,0 +1,14 @@
+sequenceDiagram
+  actor A as Administrator
+  participant M as First device
+  participant K as OS key store
+  A->>M: Choose a master password
+  M->>M: Create the device's own key pairs
+  M->>M: Create the shared family key
+  M->>M: Create the family signing key pair
+  M->>M: Create a key for each vault
+  M->>M: Wrap secrets under the master password (Argon2id)
+  M->>K: Store the identity key, usable while locked
+  M->>M: Sign the first member list
+  M-->>A: Print the recovery kit
+  Note over A,M: This is now the administering device

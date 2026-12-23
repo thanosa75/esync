@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant P as Device A
+  participant H as Device B
+  P->>H: Open a session (local, direct or relayed)
+  P->>H: Prove device key and family key
+  H->>P: Prove device key and family key
+  P->>H: Send the signed member list
+  H->>P: Send the signed member list
+  alt The other device has been removed
+    P--xH: Close the session
+  else Both are members
+    P->>H: Send clock reading
+    H->>P: Send clock reading
+    Note over P,H: Warn if the clocks differ by more than 2 minutes
+    P->>H: State the last record held from every author
+    H->>P: State the last record held from every author
+    H->>P: Send the missing records, from any author
+    P->>H: Send the missing records, from any author
+    Note over P,H: Each device checks signatures and sequence before storing
+  end

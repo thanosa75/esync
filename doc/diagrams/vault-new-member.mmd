@@ -1,0 +1,29 @@
+sequenceDiagram
+  actor A as Administrator
+  participant M as Administering device
+  participant R as DERP relay
+  participant P as New device
+  actor N as New member
+  A->>M: Invite a person
+  M->>M: Create a single-use 128-bit secret
+  M->>R: Admit a temporary address until the code expires
+  M-->>A: Show the QR code and text code
+  A->>N: Pass on the code (scan, telephone or message)
+  P->>P: Create its own key pairs
+  N->>P: Scan or type the code
+  P->>M: Connect locally or through the relay (post-quantum session)
+  M->>P: Prove knowledge of the secret
+  P->>M: Prove knowledge of the secret
+  M-->>A: Show a six-digit number
+  P-->>N: Show a six-digit number
+  A->>N: Compare the numbers
+  alt Numbers match
+    A->>M: Approve
+    M->>M: Sign the new member list
+    M->>P: Send family key, member list and shared vault keys
+    M->>P: Send the shared entries
+  else Numbers differ, or none is shown
+    A->>M: Reject
+  end
+  M->>R: Withdraw the temporary address
+  Note over M,P: The code no longer works

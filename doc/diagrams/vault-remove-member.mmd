@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor A as Administrator
+  participant M as Administering device
+  participant O as Remaining devices
+  participant X as Removed member's devices
+  A->>M: Remove the member
+  M->>M: Sign the removal with the family signing key
+  M->>M: Create a new family key and new keys for the vaults they shared
+  M-->>A: List the passwords the member could read
+  M->>O: Send the removal and the new keys, encrypted for each device
+  O->>O: Use only the new keys for new records
+  O-->>M: Confirm the removal
+  X->>O: Try to connect
+  O--xX: Refuse
+  Note over O,X: A device that has not yet synced still accepts them
+  A->>A: Change the listed passwords on the websites
+  Note over X: Entries already received remain readable

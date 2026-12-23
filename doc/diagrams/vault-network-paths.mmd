@@ -1,0 +1,5 @@
+flowchart LR
+  Phone["iPhone on mobile data"] -->|"1. relay path"| Relay["DERP relay: sees ciphertext only"]
+  PC["PC at home"] -->|"1. relay path"| Relay
+  Phone -.->|"2. direct UDP if possible"| PC
+  Tablet["iPad at home"] -->|"local network"| PC

@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor A as Administrator
+  participant D as Replacement device
+  participant O as Remaining devices
+  participant X as Lost device
+  A->>D: Enter the recovery kit
+  D->>D: Recover the family signing key
+  D->>D: Sign itself as administering device
+  D->>D: Sign the removal of the lost device
+  D->>D: Create new family and vault keys and a new signing key pair
+  D->>O: Send the changes and new keys, encrypted for each device
+  O->>O: Check them against the known family public key
+  O-->>D: Confirm
+  X->>O: Try to connect
+  O--xX: Refuse
+  D-->>A: Print a new recovery kit

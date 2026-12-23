@@ -1,0 +1,11 @@
+{
+  "theme": "neutral",
+  "look": "classic",
+  "fontFamily": "Liberation Sans, Arial, sans-serif",
+  "themeVariables": {
+    "fontFamily": "Liberation Sans, Arial, sans-serif",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "flowchart": { "wrappingWidth": 260 },
+  "sequence": { "actorMargin": 80, "width": 190, "wrap": true, "mirrorActors": false }
+}

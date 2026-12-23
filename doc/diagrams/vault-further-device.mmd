@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor U as Member
+  participant P as Member's first device
+  participant L as Member's new device
+  participant O as Other family devices
+  U->>P: Add a device
+  P-->>U: Show a joining code
+  L->>L: Create its own key pairs
+  U->>L: Scan or type the code
+  L->>P: Connect and prove knowledge of the secret
+  P-->>U: Show a six-digit number
+  L-->>U: Show a six-digit number
+  U->>P: Compare the numbers and approve
+  P->>P: Sign the new device as belonging to this member
+  P->>L: Send family key, member list, vault keys and entries
+  P->>O: Pass on the signed addition at the next sync
+  L->>O: Connect directly, without another code

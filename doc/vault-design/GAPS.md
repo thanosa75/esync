@@ -35,6 +35,7 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-38 | The DERP and QUIC packages bring many dependencies, and the current Tailscale release needs Go 1.27.4 (esync uses 1.27.1). API stability for outside users is NOT VERIFIED. | Separate module for `peer`; pinned version; DERP kept behind a small interface | M |
 | GAP-39 | UPnP discovery uses multicast, which needs an Apple entitlement on iOS [A2]. It also has no use on mobile data. | Port mapping on Mac and PC only; one reachable side is sufficient for a direct connection | S |
 | GAP-40 | The pairing code holds network addresses and no relay name, and a joining device is not yet registered at the relay. | Built-in or entered relay address; temporary address derived from the code secret; time-limited admission | M |
+| GAP-41 | A lost administering device still holds the private family signing key. A person who unlocks it could sign changes that compete with those of the replacement device. | The recovery kit appoints the replacement and a new signing key pair replaces the old one. The rule that makes the recovery kit prevail over the lost device is still to be designed | M |
 
 ## 3. Security gaps
 

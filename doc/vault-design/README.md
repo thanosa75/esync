@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.6, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: family setup and family signing key. 0.6: joining from any network |
+| Version | 0.7, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: family setup and family signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
-| Companions | [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
+| Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
 
 ## 1. Summary
 
@@ -84,17 +84,7 @@ concurrent edits.
 
 ## 4. Goal 2: the vault
 
-```mermaid
-flowchart TD
-  UI["Wails shell: iOS, macOS, Windows"] --> Core["vault core: entries, merge, encryption"]
-  Core --> Replica["replica: signed record sync"]
-  Core --> Store["local record store"]
-  Replica --> Peer["peer: identity and PQ sessions"]
-  Peer --> Pair["internal/paircode"]
-  CLI["esync CLI"] --> Transfer["transfer"]
-  Transfer --> Engine["internal sender and receiver"]
-  Engine --> Pair
-```
+![Components of the vault and the CLI, with their dependencies](../diagrams/vault-components.png)
 
 *Figure 1. Arrows mean "depends on". The vault and the CLI share only the pairing code.*
 
@@ -127,6 +117,8 @@ flowchart TD
 
 ### Setting up a family
 
+[WALKTHROUGH.md](WALKTHROUGH.md) shows this and the other processes step by step, with diagrams.
+
 1. **First device.** The app creates the device's own key pairs, the shared family key and a family signing key pair. This device
    becomes the administering device, and the app prints the recovery kit.
 2. **A new person.** The administering device shows a joining code. The person's first device creates its own key pairs, then scans
@@ -155,13 +147,7 @@ A device is recognised the same way on any network, because it must prove posses
 raised: DERP is itself a blind packet forwarder, and it also carries the messages that two devices need to
 exchange before hole punching. A TURN server would forward packets but would need a separate service for those messages.
 
-```mermaid
-flowchart LR
-  Phone["iPhone on mobile data"] -->|"1. always works"| Relay["DERP relay: sees ciphertext only"]
-  PC["PC at home"] -->|"1. always works"| Relay
-  Phone -.->|"2. direct UDP if possible"| PC
-  Tablet["iPad at home"] -->|"local network"| PC
-```
+![Relay, direct and local paths between family devices](../diagrams/vault-network-paths.png)
 
 *Figure 2. The relay provides a connection first; a direct path replaces it when one can be opened.*
 

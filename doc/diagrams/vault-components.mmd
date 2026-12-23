@@ -1,0 +1,9 @@
+flowchart TD
+  UI["Wails shell: iOS, macOS, Windows"] --> Core["vault core: entries, merge, encryption"]
+  Core --> Replica["replica: signed record sync"]
+  Core --> Store["local record store"]
+  Replica --> Peer["peer: identity and PQ sessions"]
+  Peer --> Pair["internal/paircode"]
+  CLI["esync CLI"] --> Transfer["transfer"]
+  Transfer --> Engine["internal sender and receiver"]
+  Engine --> Pair

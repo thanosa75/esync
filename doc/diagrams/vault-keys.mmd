@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph Own["Unique to each device"]
+    T["Identity key pair"]
+    S["Record signing key pair"]
+    W["Key-receiving key pair"]
+  end
+  subgraph Shared["Shared"]
+    F["Family key: all family devices"]
+    V["Vault key: devices of vault members"]
+  end
+  subgraph Admin["Administering device and recovery kit"]
+    R["Family signing key: private half"]
+  end
+  T -->|"proves the device"| Session["Session between devices"]
+  F -->|"proves the family"| Session
+  W -->|"decrypts on delivery"| V
+  V -->|"derives entry key"| Entry["Encrypted entry"]
+  F -->|"derives entry key"| Entry
+  S -->|"signs"| Entry
+  R -->|"signs"| List["Member list"]

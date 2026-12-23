@@ -1,0 +1,9 @@
+flowchart TD
+  Start["A record arrives for an entry that has other versions"] --> Known{"Does one version name the other as replaced?"}
+  Known -->|"yes"| Newer["That version is newer, whatever the clocks say"]
+  Known -->|"no: independent edits"| Delete{"Is one of them a deletion?"}
+  Delete -->|"yes"| Keep["Keep the edited entry"]
+  Delete -->|"no"| Field{"Same field changed?"}
+  Field -->|"no"| Merge["Merge both changes"]
+  Field -->|"yes"| Time["Later timestamp becomes current"]
+  Time --> Flag["Keep the other value and flag it for the user"]
