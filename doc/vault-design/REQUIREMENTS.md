@@ -1,6 +1,6 @@
 # Requirements
 
-Status: **draft for owner review**, 2026-12-23. Keywords MUST, SHOULD and MAY follow `doc/INITIAL_REQS.md` §1.2.
+Status: **draft for owner review**, 2026-12-27. Keywords MUST, SHOULD and MAY follow `doc/INITIAL_REQS.md` §1.2.
 Origin: **S** = stated by the owner, **D** = derived from a stated requirement, **P** = proposed here.
 These apply to the new packages and the vault. The `esync` CLI keeps its own specification.
 
@@ -21,16 +21,18 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 
 | ID | Requirement | Origin |
 |---|---|---|
-| VLT-01 | A user MUST be able to create, edit, search, delete and restore entries (title, username, password, URL, notes, custom fields). | D |
+| VLT-01 | A user MUST be able to create, edit, search, delete and restore entries (title, username, password, URL, notes, custom fields, optional one-time code setup). | D |
 | VLT-02 | The app MUST generate passwords. | P |
 | VLT-03 | A user MUST be able to create a shared vault, invite a person and remove a person or device. | S |
 | VLT-04 | An entry MUST be movable from a personal vault to a shared vault. | S |
 | VLT-05 | Members MUST have one of three roles: administrator, editor, or reader. | P |
-| VLT-06 | After a removal, the app MUST list the entries the removed member could read. | D |
+| VLT-06 | After a removal, the app MUST list the entries the removed member could read, and state which of them also need a new one-time code setup. | D |
 | VLT-07 | Earlier values of a password MUST remain recoverable. | P |
 | VLT-08 | The app MUST import a CSV export and create an encrypted backup. | P |
 | VLT-09 | The app MUST produce a recovery kit and MUST prove that it works by a restore test. | P |
-| VLT-10 | Time-based one-time codes (TOTP) MAY be added after v1. | P |
+| VLT-10 | An entry MAY hold the setup key of a time-based one-time code (TOTP, RFC 6238 [R1]). The app MUST then show the current code and its remaining time, and copy the code in one action. | S |
+| VLT-11 | After a password is copied, the app MUST offer the one-time code of the same entry as the next copy action. | P |
+| VLT-12 | The app MUST accept a setup key as text or as an `otpauth://` link on all systems, and by camera on iPhone and iPad. It MUST refuse an invalid key and show a live code before saving. | P |
 
 ## 3. Sync
 
@@ -48,7 +50,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SYN-10 | A device MUST join by pairing with one authorised device. Every other member device MUST then accept it without a new code. | D |
 | SYN-11 | No single device may be required for ordinary edits and sync. Only membership changes MAY depend on the administering device. | D |
 | SYN-12 | A device that has been away for a long time MUST NOT block history cleanup indefinitely, and its own unsent edits MUST survive its return. | D |
-| SYN-13 | Devices MUST compare clocks at every sync and warn when one differs by more than 2 minutes. | S |
+| SYN-13 | Devices MUST compare clocks at every sync and warn when one differs by more than 2 minutes. The limit MUST be 30 seconds on a device that shows one-time codes (proposed). | S |
 | SYN-14 | A wrong clock MUST NOT make an edit replace one that was made with knowledge of it, or remove a competing value. | D |
 
 ### Connections
@@ -78,9 +80,9 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V06 | Enrolment MUST use a single-use code that expires, offered as a QR code and as text in the existing pairing-code format, and MUST be confirmed on the inviting device. | S |
 | SEC-V07 | Removing a member MUST replace the vault key, and removing a device from the family MUST also replace the family key. A device that has learned of the removal MUST NOT write under the old key. Offline devices may still do so until they sync, and the removed member could read those records if they obtained them. | D |
 | SEC-V08 | The vault MUST lock after inactivity, on system sleep and on request. | P |
-| SEC-V09 | Secrets MUST NOT appear in logs, crash reports or window titles. | D |
-| SEC-V10 | The interface MUST receive a password only when the user reveals that entry. Copying MUST be done outside the web view. | P |
-| SEC-V11 | The app MUST clear a copied password after a set time, and exclude it from clipboard history and cross-device clipboard where the system allows. | P |
+| SEC-V09 | Secrets, including one-time codes and their setup keys, MUST NOT appear in logs, crash reports or window titles. | D |
+| SEC-V10 | The interface MUST receive a password only when the user reveals that entry. Copying MUST be done outside the web view. One-time codes MUST be computed in the Go core, and a saved setup key MUST NOT be sent to the interface. | P |
+| SEC-V11 | The app MUST clear a copied password or one-time code after a set time, and exclude it from clipboard history and cross-device clipboard where the system allows. | P |
 | SEC-V12 | Production builds MUST load no remote content, apply a strict content security policy and disable web view inspection. | P |
 | SEC-V13 | An independent security review MUST precede use with real passwords. | P |
 | SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit family key. Sessions and entry decryption MUST require both. | S |
@@ -95,16 +97,19 @@ counts, sizes and causal order. The store must not contain entry titles or URLs 
 
 | ID | Requirement | Origin |
 |---|---|---|
-| PLT-01 | v1 MUST run on iOS, macOS on Apple Silicon, and Windows on amd64 and arm64. | S |
+| PLT-01 | v1 MUST run on iOS and iPadOS, macOS on Apple Silicon, and Windows on amd64 and arm64. | S |
 | PLT-02 | The interface MUST use Wails v3 on macOS and Windows. | S |
 | PLT-03 | iOS MUST use Wails v3 if the phase 0 trial passes; otherwise a native shell over the same Go core. | D |
 | PLT-04 | The vault core MUST build and be tested without Wails. | P |
 | PLT-05 | Published builds MUST be signed: Apple signing and notarisation for macOS, Apple distribution for iOS, code signing for Windows. | D |
 | PLT-06 | The layout MUST work on a phone screen and by touch, keyboard and screen reader. | P |
+| PLT-07 | The Mac layout MUST be the same on every supported macOS version, from macOS 13 (the minimum for Go 1.27 [G1]). | S |
 
 Proposed capacity target: 5,000 entries and 25 devices per shared vault. The stated range is 6 to 20 devices (3 to 10 mobile
 and 3 to 10 desktop). Each key change produces one 1,168-byte wrapped key per device, or 29,200 bytes for 25 devices. If every entry had 10 versions, signatures alone
 would need about 165 MB (50,000 × 3,309 bytes), so compaction or batch signing is needed at that size (GAP-13).
+
+References [R1] and [G1] are listed in [README.md](README.md), section 8. The screens that meet these requirements are listed in [SCREENS.md](SCREENS.md).
 
 ## 6. Outside v1
 

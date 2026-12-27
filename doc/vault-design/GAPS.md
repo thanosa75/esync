@@ -1,6 +1,6 @@
 # Gaps between the current code and the goals
 
-Status: **draft for owner review**, 2026-12-23, against `main` at `d7d144c`.
+Status: **draft for owner review**, 2026-12-27, against `main` at `d7d144c`.
 Size compares scope only: **S** a contained change, **M** several files, **L** a new subsystem.
 
 ## 1. Library gaps
@@ -46,6 +46,9 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-17 | Derived keys are not fully wiped from memory after use (R-21 in the ROI review). Go and JavaScript strings cannot be wiped reliably. | Keep secrets in byte slices, shorten their lifetime, state the limit honestly | M |
 | GAP-18 | There is no storage for long-lived secrets. | Transport key in the OS key store, usable while locked; vault and record-signing keys wrapped under Argon2id | M |
 | GAP-19 | Releases are unsigned. For a password manager, a replaced binary defeats every other control. | Signing identities, protected release process, verified updates | M |
+| GAP-44 | An entry that holds both the password and the one-time code setup gives access to the website by itself. Two-step sign-in then no longer protects against a compromised vault. | State this in the setup help; advise a separate authenticator for critical accounts such as banks and the main email account | S |
+| GAP-45 | A one-time code depends on the device clock. RFC 6238 uses 30-second steps and recommends that websites allow at most one step for delay [R1], so the 2-minute clock warning is too coarse. | Warn from 30 seconds on devices that show codes (SYN-13) | S |
+| GAP-46 | Some websites use SHA-256, SHA-512, 8 digits or another step length. RFC 6238 permits the longer hashes [R1]. | Read these values from the `otpauth://` link; use SHA-1, 6 digits and 30 seconds for a bare key. Test against the RFC vectors. Counter-based codes (HOTP) are outside v1 | S |
 | GAP-20 | Nobody independent has reviewed the design. | External review before real use | L |
 | GAP-34 | There is no shared family key. Go's TLS and HPKE packages expose no mode for adding an external shared key. | Mix it in above them with HMAC and HKDF from the standard library; include this in the external review | M |
 | GAP-35 | The pairing code format is reusable, but it is printed as text only, and nothing limits its use to one join or a set time in a long-running app. | QR display and scanning; single use, expiry and approval in `peer` | M |
@@ -54,7 +57,7 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 
 | ID | Finding | Needed | Size |
 |---|---|---|---|
-| GAP-21 | Wails iOS support is experimental [W1]. | Phase 0 trial and native fallback (VD-03) | M |
+| GAP-21 | Wails has supported iOS only since v3.2.0 [W1]. This project has not tested it on an iPhone. | Phase 0 trial and native fallback (VD-03) | M |
 | GAP-22 | iOS builds need a Mac with full Xcode [W1]. The current development machine runs Linux, so the iOS build of the reusable packages is **NOT VERIFIED**. | A Mac, an iPhone and Apple Developer Program membership | S |
 | GAP-23 | On iOS, sending or receiving UDP multicast needs an entitlement from Apple; ordinary Bonjour with a declared service type does not [A1]. The simulator does not reproduce the permission behaviour [A1]. | Use the system Bonjour interface instead of a Go multicast library; declare the usage reason and service type | M |
 | GAP-24 | iOS suspends apps, so an iPhone cannot be relied on to accept connections. | iPhone connects outwards when opened | S |
@@ -63,8 +66,10 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-27 | Save dialogs return an error on iOS [W1]. | Backup and recovery kit use the share sheet | S |
 | GAP-28 | The Wails clipboard documentation does not mention expiry or local-only options. | Small native helper for each platform | S |
 | GAP-29 | Wails documents that native web view libraries limit cross-compilation. | macOS and Windows build machines in CI | M |
+| GAP-42 | On macOS, the Wails `UseToolbar` option creates an empty toolbar [W1]. Showing window glass behind the web view needs the `private_mac_apis` build tag [W1], which is a risk for App Store review. | Draw the toolbar and sidebar in Svelte with opaque surfaces; avoid the build tag. The layout is then the same from macOS 13 to 26 (VD-32); window corners, window buttons, menus and system dialogs still follow the installed version | M |
+| GAP-43 | Setup by camera needs QR reading. On a Mac or PC the QR code is usually on the same screen as the app, so a camera does not help. | Camera on iPhone and iPad; pasted key or `otpauth://` link elsewhere. Reading a QR code from an image file can follow later | S |
 
 `peer` can build on existing code: `paircode`, `channel`, `handshake`, `record`, `wire`, `obs` and `fault` compile for macOS arm64
 and Windows amd64 and arm64 (checked 2026-12-23 with `go vet`; not executed on those systems).
 
-References [W1], [A1], [A2], [B1] and [T1] are listed in [README.md](README.md), section 8.
+References [W1], [A1], [A2], [B1], [T1] and [R1] are listed in [README.md](README.md), section 8.

@@ -1,9 +1,11 @@
 # Decisions requested
 
-Status: **VD-01 and the points in section 0 settled; all others open**, 2026-12-23. Reply with "accept all" or list the exceptions by number.
+Status: **VD-01 and the points in section 0 settled; all others open**, 2026-12-27. Reply with "accept all" or list the exceptions by number.
 *Blocking* means that work in the named phase cannot start without an answer.
 
-## 0. Settled by the owner on 2026-12-23
+## 0. Settled by the owner
+
+VD-31 to VD-33 were settled on 2026-12-27, the others on 2026-12-23.
 
 | ID | Decision |
 |---|---|
@@ -13,13 +15,16 @@ Status: **VD-01 and the points in section 0 settled; all others open**, 2026-12-
 | VD-20 | Sync is multi-way among 6 to 20 devices, which are not all connected to each other at all times. |
 | VD-21 | Each device uses its own key pairs and a shared key. |
 | VD-22 | Records carry timestamps, and devices check their clocks against each other. |
+| VD-31 | The interface follows design option A, the native list. Options B and C are dropped. |
+| VD-32 | The Mac layout, modelled on macOS 26, is the same on all supported macOS versions (macOS 13 and later). |
+| VD-33 | An entry can hold an optional time-based one-time code in v1. |
 
 ## 1. Blocking
 
 | ID | Question | Recommendation | Alternative and its consequence | Blocks |
 |---|---|---|---|---|
 | VD-02 | Module path and licence | `github.com/thanosa75/esync`, Apache-2.0 (includes a patent grant) | MIT is shorter, without an explicit patent grant. No licence prevents reuse by others. | 1 |
-| VD-03 | What if Wails fails the iPhone trial? | Keep Wails on macOS and Windows; write a SwiftUI shell over the same Go core | Wait for Wails to stabilise iOS, with no known date. Or build all shells natively and drop Wails. | 5 |
+| VD-03 | What if Wails fails the iPhone trial? | Keep Wails on macOS and Windows; write a SwiftUI shell over the same Go core | Wait for a later Wails release that fixes the fault, with no known date. Or build all shells natively and drop Wails. | 5 |
 | VD-05 | What does "link entries" mean? | Move an entry into a shared vault | Share individual entries with chosen people. This needs a key and member list per entry and a more complex interface. | 3 |
 | VD-06 | Is iOS AutoFill required for v1? | No, but it is the first item after v1, and storage is prepared for it | Yes: adds a Swift extension to v1. Better adoption, larger iOS work. | 5 |
 | VD-07 | Who manages a shared vault? | One administering device adds people, removes people or devices, and changes the key. It is transferable and has a printed recovery kit. Members add their own further devices from a device they already have. All other edits and sync work without it. | Several administrators. Requires rules for conflicting offline membership changes. | 3 |

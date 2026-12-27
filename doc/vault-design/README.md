@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.7, 2026-12-23. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: family setup and family signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams |
+| Version | 0.9, 2026-12-27. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared family key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: family setup and family signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams. 0.8: Wails v3.2.0. 0.9: one-time codes, chosen design and screen checklist |
 | Audience | Project owner |
-| Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.1.0 |
-| Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
+| Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.2.0 |
+| Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [SCREENS.md](SCREENS.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
 
 ## 1. Summary
 
@@ -27,8 +27,8 @@ of them:
 Post-quantum protection is available from the Go 1.27 standard library, so no custom cryptographic
 primitive is needed. A trial on 2026-12-23 confirmed this (section 5).
 
-The largest risk is iOS. Wails v3 is stable on desktop, but its iOS support is experimental and
-outside its compatibility contract [W1]. The plan tests iOS on a real iPhone before any user interface is
+The largest risk is iOS. Wails has supported iOS only since v3.2.0, released on 2026-12-23 [W1], and
+this project has not yet tested it. The plan tests iOS on a real iPhone before any user interface is
 built, and keeps the vault logic independent of Wails so that a native iOS shell remains possible.
 
 **Requested from the reviewer:** answers to the six open decisions marked *blocking* in
@@ -104,6 +104,10 @@ concurrent edits.
 - **Multi-way sync.** There is no master copy. Any two devices that meet compare the last record number they hold
   from *every* author and exchange what is missing, including records written by third devices. Changes therefore
   spread through the family: a phone can receive a tablet's edit from a PC without ever meeting the tablet.
+- **One-time codes.** An entry may hold the setup key for a website's two-step sign-in (TOTP). The Go core computes the
+  6-digit code, and everyone with access to the entry sees the same one. After the password is copied, the app offers the code as the next copy.
+- **Layout.** The app draws its own sidebar, toolbar and cards, so the Mac layout is the same from macOS 13 to 26.
+  [SCREENS.md](SCREENS.md) lists all 39 screens for iPhone, iPad, Mac and Windows.
 - **Joining.** An existing device shows a QR code, with the same code as text for a PC without a camera. It is the
   current esync pairing code: 47 characters for one IPv4 address, longer with more addresses or IPv6.
   The user then approves the new device on the existing one, which sends it the family key.
@@ -240,7 +244,7 @@ depends on the outcome of phase 0.
 | 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly |
 | 2. `peer` | Key pairs, family key, enrolment by QR and text, sessions, clock comparison, removal; local network and relay paths; the relay program | A device joins locally and through the relay. Tests refuse a wrong device, a wrong family key, a reused or expired code, an unapproved join and tampering |
 | 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries, after a network split and with wrong clocks |
-| 4. Vault core and desktop app | Encryption at rest, entries, merge, import, sharing; macOS and Windows | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal |
+| 4. Vault core and desktop app | Encryption at rest, entries, one-time codes, merge, import, sharing; macOS and Windows | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal. One-time codes match the RFC 6238 test vectors |
 | 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with at least two iPhones or iPads added, including after suspension and on mobile data |
 | 5b. Direct connections | STUN, hole punching, router port opening | Direct path between two home networks; automatic return to the relay when it is blocked |
 | 6. Release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated |
@@ -253,18 +257,20 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
 
 | Risk | Effect | Response |
 |---|---|---|
-| Wails iOS support changes or proves inadequate | iOS app delayed | Phase 0 trial; core independent of Wails; native SwiftUI fallback |
+| Wails iOS support, new in v3.2.0, changes or proves inadequate | iOS app delayed | Phase 0 trial; core independent of Wails; native SwiftUI fallback |
 | No iOS AutoFill in v1 | Family members may not adopt the app | Decide early (VD-06); shared storage location prepared from the start |
 | Defect in the new sync or encryption code | Lost or exposed passwords | Standard-library primitives, randomised tests, backups, external review |
 | A device clock is wrong | An older password is shown as current | Clock comparison and warning; competing values kept |
+| Password and one-time code are kept in the same vault | A compromised vault opens the account despite two-step sign-in | The code is optional; advise a separate authenticator for critical accounts (GAP-44) |
 | Devices rarely online at the same time | Stale entries on phones; removals reach some devices late | Keep one Mac or PC on; show last sync time; later mailbox (VD-27) |
 | Relay unavailable, abused or abandoned | No sync between networks | Local sync continues; relay admits only registered devices; relay address is configurable |
 | Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup in v1 |
 
 ## 8. Sources
 
-- [W1] Wails v3.1.0 documentation in its repository, tag `v3.1.0`: `docs/mpress/content/status.md`, `faq.md`,
-  `guides/mobile/ios.md`, and `v3/IOS.md`. The websites `wails.io` and `v3.wails.io` returned HTTP 403 to the
+- [W1] Wails v3.2.0 repository, tag `v3.2.0` (commit `4dadd118`, 2026-12-23): `docs/mpress/content/status.md`, `faq.md`,
+  `guides/mobile/ios.md`, `guides/build/private-macos-apis.md`, `v3/IOS.md` and `v3/pkg/application/webview_window_darwin.go`.
+  The websites `wails.io` and `v3.wails.io` returned HTTP 403 to the
   automated reader, so the repository copy was used.
 - [A1] Apple, TN3179 *Understanding local network privacy*,
   <https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy>, read through search excerpts only.
@@ -273,4 +279,6 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
 - [N1] *Challenging Tribal Knowledge: Large Scale Measurement Campaign on Decentralized NAT Traversal*, <https://arxiv.org/pdf/2510.27500>:
   70% ± 7.1%, for peers that reached the hole-punching stage. Read through search excerpts only.
 - [A2] Apple Developer Forums, threads 655920 and 693199, <https://developer.apple.com/forums/thread/693199>, on multicast. Read through search excerpts only.
+- [R1] RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, <https://www.rfc-editor.org/rfc/rfc6238>, sections 1.2, 3, 5.1 and 5.2.
+- [G1] Go 1.27 release notes, <https://go.dev/doc/go1.27>: "Go 1.27 requires macOS 13 Ventura or later".
 - Package facts: `go doc` for Go 1.27.1. Code facts: this repository at `d7d144c`.
