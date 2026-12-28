@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** This describes the proposed design. None of it is implemented. |
-| Version | 0.12, 2026-12-28 |
+| Version | 0.13, 2026-12-28 |
 | Audience | Project owner |
 | Companions | [README.md](README.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
 
@@ -62,7 +62,8 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 
 1. The administering device creates a single-use 128-bit secret and shows it, with its network addresses, as a QR code and as text. The text
    has 47 characters for one IPv4 address and more for several.
-2. Both devices derive a temporary relay address from the secret. The relay admits that address until the code expires.
+2. Both devices derive a temporary relay address and a region from the secret. The region is one from Tailscale's relay list. The administering
+   device listens there until the code expires.
 3. The new device creates its own key pairs, reads the code and connects, locally or through the relay.
 4. Each device proves that it knows the secret, without sending it. The proof is bound to this connection.
 5. Both screens show a six-digit number, which the two people compare. The check is mandatory when joining through the relay,

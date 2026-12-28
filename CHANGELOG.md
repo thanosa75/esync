@@ -14,6 +14,7 @@ and never prune or renumber them. Dates are when an entry was recorded.
 
 ### Added
 
+- `LICENSE`: BSD-3-Clause (2026-12-28).
 - `doc/vault-design/`: draft plan, walkthrough, screens, requirements, gaps and decisions for a sync library
   and a post-quantum password vault, Krypton, for several groups (2026-12-23, updated 2026-12-28).
   Mac and Windows come first, iPhone and iPad later. Includes a prompt for writing the user stories. Not implemented.

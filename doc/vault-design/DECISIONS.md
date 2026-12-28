@@ -7,7 +7,7 @@ In all documents, "v1" means the first release (Mac and Windows) and the second 
 
 ## 0. Settled by the owner
 
-VD-16, VD-35 to VD-37, VD-39 and VD-40 were settled on 2026-12-28, VD-31 to VD-34 on 2026-12-27, the others on 2026-12-23.
+VD-16, VD-35 to VD-37, VD-39 and VD-40 were settled on 2026-12-28, as were VD-02 and VD-25. VD-31 to VD-34 were settled on 2026-12-27, the others on 2026-12-23.
 
 | ID | Decision |
 |---|---|
@@ -27,17 +27,17 @@ VD-16, VD-35 to VD-37, VD-39 and VD-40 were settled on 2026-12-28, VD-31 to VD-3
 | VD-37 | An entry can only be copied to another group, after a warning. The two copies can drift apart (GAP-48). |
 | VD-39 | The logo and icon use orange `#FF3600`, the nearest standard screen colour to the 605.8 nm line of krypton. Buttons and links use teal `#00797C`, so that red buttons are left for actions such as Delete. |
 | VD-40 | The Mac and Windows apps are built and released first. The iPhone and iPad apps come later. Consequence: until then, only people with a Mac or a PC can take part, and problems with iOS are found late. |
+| VD-02 | The licence is BSD-3-Clause. It has no explicit patent grant. The module path is `github.com/thanosa75/esync`, a working default that the owner has not confirmed. |
+| VD-25 | The relays are chosen from Tailscale's public list, <https://controlplane.tailscale.com/derpmap/default>. The project runs no relay. Consequence: sync between networks depends on a service that gives this project no guarantee, and permission is still to be obtained (GAP-36). |
 
 ## 1. Main working defaults
 
 | ID | Question | Adopted | Alternative and its consequence | Needed in phase |
 |---|---|---|---|---|
-| VD-02 | Module path and licence | `github.com/thanosa75/esync`, Apache-2.0 (includes a patent grant) | MIT is shorter, without an explicit patent grant. No licence prevents reuse by others. | 1 |
 | VD-03 | What if Wails fails the iPhone trial? | Keep Wails on macOS and Windows; write a SwiftUI shell over the same Go core | Wait for a later Wails release that fixes the fault, with no known date. Or build all shells natively and drop Wails. | 6 |
 | VD-05 | What does "link entries" mean? | Move an entry into a shared vault | Share individual entries with chosen people. This needs a key and member list per entry and a more complex interface. | 3 |
 | VD-06 | Is iOS AutoFill required for the first iPhone release? | No, but it is the first item after it, and storage is prepared for it | Yes: adds a Swift extension to phase 6. Better adoption, larger iOS work. | 6 |
 | VD-07 | Who manages a shared vault? | One administering device adds people, removes people or devices, and changes the key. It is transferable and has a printed recovery kit. Members add their own further devices from a device they already have. All other edits and sync work without it. | Several administrators. Requires rules for conflicting offline membership changes. | 3 |
-| VD-25 | Who runs the relay? | The owner, on one small public server. The address is configurable, so another group can run its own | No own server: every device installs Tailscale and the vault uses those addresses. This removes the relay work and adds a second app and an outside account. Whether Tailscale's public relays may serve other apps is NOT VERIFIED, so the plan does not rely on them. | 0 |
 | VD-41 | How does the recovery kit prevail over a lost administering device? | The kit holds a separate recovery key that no device keeps. Only this key can raise the recovery number of the member list, and the higher number always wins (WALKTHROUGH section 9) | The kit holds a copy of the group signing key. The lost device could then sign competing changes with equal authority. | 2 |
 
 ## 2. Actions for the owner
@@ -46,13 +46,12 @@ These do not prevent user stories from being written. Each is needed before the 
 
 | No. | Action | Needed before |
 |---|---|---|
-| 1 | Confirm the licence (VD-02). A published licence cannot be withdrawn from copies already distributed | Phase 1 publishes the library |
-| 2 | Provide a small public server and a domain name for the relay (VD-25) | The relay trial in phase 0 |
-| 3 | Provide an Apple Silicon Mac and a Windows PC for tests. Tests on Windows arm64 need such a device or a virtual machine | Phase 0 |
-| 4 | Have the name Krypton checked for trademarks, app stores and domains (GAP-52) | Identifiers are registered, at the latest in phase 5 |
-| 5 | Join the Apple Developer Program and obtain a Windows code signing certificate (GAP-19) | Phase 5 |
-| 6 | Appoint an independent security reviewer (GAP-20) | Phase 5 |
-| 7 | Provide an iPhone and an iPad (GAP-22) | Phase 6 |
+| 1 | Ask Tailscale for written permission to use the relays in its default list for Krypton (GAP-36). If it is refused, name another list | First release, phase 5. Best asked before phase 2 |
+| 2 | Provide an Apple Silicon Mac and a Windows PC for tests. Tests on Windows arm64 need such a device or a virtual machine | Phase 0 |
+| 3 | Have the name Krypton checked for trademarks, app stores and domains (GAP-52) | Identifiers are registered, at the latest in phase 5 |
+| 4 | Join the Apple Developer Program and obtain a Windows code signing certificate (GAP-19) | Phase 5 |
+| 5 | Appoint an independent security reviewer (GAP-20) | Phase 5 |
+| 6 | Provide an iPhone and an iPad (GAP-22) | Phase 6 |
 
 ## 3. Other working defaults
 
@@ -84,7 +83,7 @@ Accepting this plan changes these statements in `doc/ARCHITECTURE.md`, `doc/INIT
 - §17 "nothing imports `sender` or `receiver` except `main`" becomes "except `transfer`".
 - `NG-01`, `NG-02`, `NG-04`, `CON-02`, `CON-03` and `CON-05` are marked as applying to the CLI only.
 - `DEF-01` points to the `replica` specification.
-- "Only dependency `golang.org/x/text`" continues to hold for the module containing `transfer`. `peer` with `replica`, the relay and `apps/vault` are separate modules.
+- "Only dependency `golang.org/x/text`" continues to hold for the module containing `transfer`. `peer` with `replica`, and `apps/vault`, are separate modules.
 
 ## 5. Next steps
 

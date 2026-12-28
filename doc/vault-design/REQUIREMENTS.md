@@ -69,12 +69,15 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | NET-03 | The relay MUST forward packets without being able to read or alter their content undetected. | S |
 | NET-04 | Devices SHOULD open a direct connection when their networks allow it, by hole punching and router port mapping. | S |
 | NET-05 | Loss of a path MUST lead to a retry on another path, and sync MUST resume. | D |
-| NET-06 | The relay MUST admit only registered devices and limit their traffic. | D |
-| NET-07 | The relay address MUST be configurable, and local sync MUST work without a relay. | P |
+| NET-06 | A device MUST discard packets from relay addresses that do not belong to its group or to an open invitation, because a public relay accepts any client. | D |
+| NET-07 | The address of the relay list MUST be configurable, and local sync MUST work without a relay. | P |
 | NET-08 | The relay address of a device MUST differ from its device identifier and change when the group key changes. | P |
 | NET-09 | A new device MUST be able to join from any network, through the relay when there is no local path. | S |
-| NET-10 | The relay MUST admit a joining device only at the temporary address requested by the inviting device, and only until the code expires. | D |
+| NET-10 | The inviting device MUST listen at the temporary relay address only until the code is used or expires. | D |
 | NET-11 | A device MUST use a different relay address in each group. The relay setting MUST be separate for each group. | P |
+| NET-12 | Relays MUST by default be chosen from Tailscale's public list, <https://controlplane.tailscale.com/derpmap/default>. The app MUST contain a copy, refresh it at most once a day, and keep the last valid copy when a refresh fails. | S |
+| NET-13 | All devices of a group MUST find each other when a relay region is unreachable or leaves the list. | D |
+| NET-14 | The app MUST identify itself to the relay by its app name, limit its own traffic, and wait longer after each refusal. Automated load tests MUST NOT use the public relays. | D |
 
 ## 4. Security
 

@@ -5,14 +5,14 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 
 ## 0. State of every gap
 
-All 54 gaps have a rule and, where work is needed, a phase. 40 are planned work, 8 are limits that the design accepts and
-6 also need an action by the owner ([DECISIONS.md](DECISIONS.md), section 2). The planned work is not done: the vault code does not exist yet.
+All 54 gaps have a rule and, where work is needed, a phase. 40 are planned work, 8 are limits that the design accepts,
+5 also need an action by the owner ([DECISIONS.md](DECISIONS.md), section 2) and 1 is closed. The planned work is not done: the vault code does not exist yet.
 The phases are those of [README.md](README.md), section 6.
 
 | Gap | State | Phase |
 |---|---|---|
 | GAP-01 | Rule fixed, work planned | 1 |
-| GAP-02 | Needs an owner action | 1 |
+| GAP-02 | Closed | Done |
 | GAP-03 | Rule fixed, work planned | 1 |
 | GAP-04 | Rule fixed, work planned | 1 |
 | GAP-05 | Rule fixed, work planned | 1 |
@@ -46,7 +46,7 @@ The phases are those of [README.md](README.md), section 6.
 | GAP-33 | Rule fixed, work planned | 3 |
 | GAP-34 | Rule fixed, work planned | 2 |
 | GAP-35 | Rule fixed, work planned | 2 limits, 4 display, 6 scanning |
-| GAP-36 | Needs an owner action | 0 and 2 |
+| GAP-36 | Needs an owner action | 0 trial, before 5 permission |
 | GAP-37 | Rule fixed, work planned | 2 |
 | GAP-38 | Rule fixed, work planned | 0 check, 2 |
 | GAP-39 | Rule fixed, work planned | 7 |
@@ -59,7 +59,7 @@ The phases are those of [README.md](README.md), section 6.
 | GAP-46 | Rule fixed, work planned | 4 |
 | GAP-47 | Rule fixed, work planned | 3 and 4 |
 | GAP-48 | Accepted limit | 4 states it |
-| GAP-49 | Accepted limit | 4 states it and allows separate relays |
+| GAP-49 | Accepted limit | 4 states it and allows separate relay lists |
 | GAP-50 | Rule fixed, work planned | 4 |
 | GAP-51 | Accepted limit | 4 states it and lists passwords |
 | GAP-52 | Needs an owner action | Before 5 |
@@ -71,7 +71,7 @@ The phases are those of [README.md](README.md), section 6.
 | ID | Finding | Evidence | Needed | Size |
 |---|---|---|---|---|
 | GAP-01 | The module cannot be fetched by another program, and its packages are not importable. | `module esync` in `go.mod`; all packages are under `internal/` | Rename to `github.com/thanosa75/esync`; add public packages | M |
-| GAP-02 | The repository is public but has no licence, so others have no clear right to use the library. | No `LICENSE` file; GitHub reports none | Owner chooses a licence | S |
+| GAP-02 | The repository was public without a licence, so others had no clear right to use the library. | No `LICENSE` file at `d7d144c` | Closed: BSD-3-Clause, `LICENSE` added (VD-02) | S |
 | GAP-03 | Callers cannot cancel. `Run` builds its context from `context.Background()`. | `sender/run.go:151`, `receiver/run.go:355` | Derive from the caller's context | S |
 | GAP-04 | `Run` installs signal handlers and prints directly, including the pairing code. | `sender/run.go:145,154`, `receiver/run.go:410,554` | Move both to the CLI; return the code through a callback | S |
 | GAP-05 | `Run` returns an exit code and a summary; the cause is only logged. | `sender/run.go:31`, `receiver/run.go:350` | Return an error; map it to an exit code in the CLI | S |
@@ -86,18 +86,18 @@ The phases are those of [README.md](README.md), section 6.
 | GAP-09 | Sync is one-way, between one sender and one receiver. Two-way sync is an explicit non-goal (`NG-01`), and multi-way sync goes further. It was deferred for lack of a conflict model (`DEF-01`). | New `replica` package with its own specification | L |
 | GAP-10 | Devices have no lasting identity. Each run needs a new code, and `CON-05` rules out key files. | New `peer` package. `CON-05` continues to apply to the CLI only | L |
 | GAP-11 | A device cannot be found again after its address changes. mDNS was deferred (`DEF-06`). | Last known address, local discovery and manual address | M |
-| GAP-12 | Devices on different networks cannot connect; the CLI excludes this (`NG-04`). | DERP relay in v1, then direct connections (README section 4) | L |
+| GAP-12 | Devices on different networks cannot connect; the CLI excludes this (`NG-04`). | DERP relays from Tailscale's list in v1, then direct connections (README section 4) | L |
 | GAP-13 | An immutable record history grows without limit, and ML-DSA-65 adds 3,309 bytes to each record. | Keep the full history in the first release and measure it at the capacity target. Decide on cleanup for iPhone in phase 6 (VD-18) | S |
 | GAP-14 | Two administering devices could change membership at the same time while offline. | One administering device per shared vault in v1, transferable and recoverable (VD-07) | M |
 | GAP-30 | Pairing is between two machines. Pairing every pair among 20 devices would take 190 codes. | Signed member list that spreads with the records; each device pairs once | M |
 | GAP-31 | With many devices, a removal reaches some of them late. Until then they still accept the removed device. | Exchange the member list before records in every session; show which devices have not yet confirmed a removal | M |
 | GAP-32 | Many phones and PCs could all connect to each other at once. | Limit concurrent sessions and prefer devices that are switched on; measure with 25 simulated devices | S |
 | GAP-33 | Records need trustworthy times, but devices work offline and their clocks can be wrong. | Timestamps plus links to replaced versions; clock comparison at each sync | S |
-| GAP-36 | A relay needs a server with a public address, a domain name and regular updates. DERP's own documentation warns that running it needs networking expertise [T1]. | Owner names a host (VD-25); simple installation and monitoring | M |
-| GAP-37 | By default a DERP server accepts any client. Its built-in check depends on Tailscale, or on an admission URL whose failure setting admits clients by default [T1]. | Small relay program around the DERP server package that admits only registered devices | M |
+| GAP-36 | The relays belong to Tailscale. Its documentation describes them for Tailscale clients and does not say whether other apps may use them. Its terms forbid commercial exploitation of the services; whether they bind a user without an account is NOT VERIFIED. For people without an account, Tailscale runs four separate, rate-limited relays for its tool `tailcat`, which it may withdraw at any time [T2]. | Trial in phase 0; written permission before the first release; list address configurable, so that the `tailcat` list or own relays can replace it | M |
+| GAP-37 | A public relay cannot be told which devices to admit. With default settings a DERP server accepts any client [T1], so a stranger who learns a relay address can send packets to it. | Devices discard unknown senders (NET-06). Addresses are known only to the group and the relay operator, and change with the group key (NET-08) | S |
 | GAP-38 | The DERP and QUIC packages bring many dependencies, and the current Tailscale release needs Go 1.27.4 (esync uses 1.27.1). API stability for outside users is NOT VERIFIED. | Separate module for `peer`; pinned version; DERP kept behind a small interface | M |
 | GAP-39 | UPnP discovery uses multicast, which needs an Apple entitlement on iOS [A2]. It also has no use on mobile data. | Port mapping on Mac and PC only; one reachable side is sufficient for a direct connection | S |
-| GAP-40 | The pairing code holds network addresses and no relay name, and a joining device is not yet registered at the relay. | Built-in or entered relay address; temporary address derived from the code secret; time-limited admission | M |
+| GAP-40 | The pairing code holds network addresses and no relay name, and the new device does not know the region of the group. | Region and temporary address both derived from the code secret (README section 4); the inviting device listens for a limited time (NET-10) | M |
 | GAP-41 | A lost administering device still holds the private group signing key. A person who unlocks it could sign changes that compete with those of the replacement device. | A separate recovery key exists only in the kit, and a change signed with it always prevails (VD-41, SEC-V19). The external review examines the rule | M |
 | GAP-47 | The design up to version 0.9 assumed one group for each app: one store, one member list and one set of keys. | Give every record, key, session and setting a group identifier, and run a separate `replica` for each group | M |
 | GAP-48 | An entry copied to another group is not linked to the original. After a password change, the copy is out of date without notice. | Accept in v1, and say so when copying. A local reminder on devices that hold both groups can follow later | S |
@@ -114,7 +114,7 @@ The phases are those of [README.md](README.md), section 6.
 | GAP-44 | An entry that holds both the password and the one-time code setup gives access to the website by itself. Two-step sign-in then no longer protects against a compromised vault. | State this in the setup help; advise a separate authenticator for critical accounts such as banks and the main email account | S |
 | GAP-45 | A one-time code depends on the device clock. RFC 6238 uses 30-second steps and recommends that websites allow at most one step for delay [R1], so the 2-minute clock warning is too coarse. | Warn from 30 seconds on devices that show codes (SYN-13) | S |
 | GAP-46 | Some websites use SHA-256, SHA-512, 8 digits or another step length. RFC 6238 permits the longer hashes [R1]. | Read these values from the `otpauth://` link; use SHA-1, 6 digits and 30 seconds for a bare key. Test against the RFC vectors. Counter-based codes (HOTP) are outside v1 | S |
-| GAP-49 | A relay used by two groups can link them by IP address and connection times, although the relay addresses differ (NET-11). | State the limit; allow a separate relay for each group | S |
+| GAP-49 | A relay used by two groups can link them by IP address and connection times, although the relay addresses differ (NET-11). | State the limit; allow a separate relay list for each group | S |
 | GAP-50 | Several groups mean several recovery kits. If the administrator of a group loses both the device and the kit, nobody can add or remove people any more. | Print the group's name on each kit, check each kit at creation, and show in the settings when it was last checked | S |
 | GAP-51 | Deletion on a removed device depends on an unmodified app and on that device connecting again. | Replace the keys at removal and list the passwords to change (VLT-06); do not present the deletion as certain | S |
 | GAP-52 | A phone-based authenticator by krypt.co was also called Krypton. Its iOS code repository is archived and marked as deprecated [K1]. Who holds rights to the name is NOT VERIFIED. | Check trademarks, app stores and domains before identifiers are registered; keep the name in one place in the code | S |

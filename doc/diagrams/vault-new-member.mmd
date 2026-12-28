@@ -1,12 +1,12 @@
 sequenceDiagram
   actor A as Administrator
   participant M as Administering device
-  participant R as DERP relay
+  participant R as Tailscale DERP relay
   participant P as New device
   actor N as New member
   A->>M: Invite a person
   M->>M: Create a single-use 128-bit secret
-  M->>R: Admit a temporary address until the code expires
+  M->>R: Connect at a temporary address in the region given by the code
   M-->>A: Show the QR code and text code
   A->>N: Pass on the code (scan, telephone or message)
   P->>P: Create its own key pairs
@@ -26,5 +26,5 @@ sequenceDiagram
   else Numbers differ, or none is shown
     A->>M: Reject
   end
-  M->>R: Withdraw the temporary address
+  M->>R: Disconnect the temporary address
   Note over M,P: The code no longer works

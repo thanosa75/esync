@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.12, 2026-12-28. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared group key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: group setup and group signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams. 0.8: Wails v3.2.0. 0.9: one-time codes, chosen design and screen checklist. 0.10: several separate groups, such as Home and Office; "family" becomes "group". 0.11: app name Krypton, one master password for each group. 0.12: Mac and Windows first, iPhone and iPad later; a rule for every gap |
+| Version | 0.13, 2026-12-28. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared group key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: group setup and group signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams. 0.8: Wails v3.2.0. 0.9: one-time codes, chosen design and screen checklist. 0.10: several separate groups, such as Home and Office; "family" becomes "group". 0.11: app name Krypton, one master password for each group. 0.12: Mac and Windows first, iPhone and iPad later; a rule for every gap. 0.13: relays from Tailscale's public list, BSD-3-Clause licence |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.2.0 |
 | Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [SCREENS.md](SCREENS.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) · [USER-STORIES-PROMPT.md](USER-STORIES-PROMPT.md) |
@@ -91,7 +91,7 @@ concurrent edits.
 *Figure 1. Arrows mean "depends on". The vault and the CLI share only the pairing code.*
 
 - **Repository layout.** `apps/vault` has its own `go.mod`, so users of the library do not inherit Wails.
-  `apps/vault/core` does not import Wails. The relay program is `apps/relay`. `peer` and `replica` form their own module.
+  `apps/vault/core` does not import Wails. `peer` and `replica` form their own module.
 - **Groups.** A group is a set of people who share vaults, such as Home or Office. One app can hold several, and they are
   independent of each other (see [Several groups](#several-groups)).
 - **Vaults.** Each person has a personal vault in each group. A shared vault has a member list. Each member may have
@@ -132,7 +132,7 @@ Everything in this section describes one group. An app that holds two groups run
 |---|---|
 | Keys | Each group has its own device key pairs, group key, group signing key pair and vault keys |
 | People and administration | Each group has its own member list and administering device. A person can manage Home and be an ordinary member of Office |
-| Sync and relay | Records are exchanged only within a group. A device has a different identifier and relay address in each group, and a group can use its own relay |
+| Sync and relay | Records are exchanged only within a group. A device has a different identifier and relay address in each group, and a group can use its own relay list |
 | Unlocking | Each group has its own master password on each device, and opens and locks on its own (VD-35). Face ID, Touch ID or Windows Hello can be switched on for each group |
 | Recovery and backup | One recovery kit and one encrypted backup file for each group (VD-36) |
 | Moving entries | Within a group, an entry can be moved. Between groups it can only be copied, after a warning, and the original stays (VD-37) |
@@ -160,8 +160,9 @@ These steps apply to each group. [WALKTHROUGH.md](WALKTHROUGH.md) shows this and
 
 **Joining works from any network.** The code can be scanned, read out or sent as text. The new device tries the local addresses in
 the code and the relay at the same time. Both devices derive a temporary relay address from the secret in the code, so the
-code keeps its present format and length. The app has a default relay built in; a group with its own relay
-enters that address on the new device first. The inviting device asks the relay to admit the temporary address until the code expires.
+code keeps its present format and length. The secret also determines which relay region both devices use for joining, so the
+code does not need to name one. A public relay cannot be told whom to admit. The inviting device therefore stops listening at the
+temporary address when the code expires, and it refuses anyone who cannot prove knowledge of the secret.
 
 **A code sent as text can be intercepted.** Both screens therefore show the same six-digit number, computed from the keys of both
 devices after each has committed to its own. The two people compare it, for example by telephone, before the administrator
@@ -175,9 +176,23 @@ After joining, a device stays current if it can sometimes reach at least one up-
 The signed member list holds this identifier, a separate relay address and the last known network addresses.
 A device is recognised the same way on any network, because it must prove possession of its private key and of the group key.
 
-**The proposed relay is DERP**, the open-source relay protocol of Tailscale (BSD-3-Clause) [T1]. It covers two of the three ideas
+**The relay protocol is DERP**, the open-source relay protocol of Tailscale (BSD-3-Clause) [T1]. It covers two of the three ideas
 raised: DERP is itself a blind packet forwarder, and it also carries the messages that two devices need to
 exchange before hole punching. A TURN server would forward packets but would need a separate service for those messages.
+
+**The relays come from Tailscale's public list** (VD-25), <https://controlplane.tailscale.com/derpmap/default> [T2]. On 2026-12-28 it named 27 regions with
+93 relays. The project runs no server of its own.
+
+- *List.* The app contains a copy of the list and refreshes it once a day over HTTPS. If the refresh fails, it keeps the last valid copy.
+- *Region of a group.* The first device measures the response times and chooses the three nearest regions. The signed member list holds them in order, so
+  that all devices of the group meet in the same place. The administering device can change them.
+- *Failure.* A device uses the first region that it can reach, and tries the earlier ones again at intervals. If a region leaves the list,
+  the next one is used. If all three are gone, the devices compute the same replacement from the group key.
+- *Joining.* Both devices rank the regions with a hash of the code secret and each region number, and try the first three. Small differences
+  between their copies of the list seldom matter.
+- *Limits.* The relays accept or refuse clients by Tailscale's rules, may limit the rate, and give this project no guarantee.
+  Permission for other apps is not documented (GAP-36). The address of the list can be changed for each group, so a move to
+  other relays needs no new version of the app.
 
 ![Relay, direct and local paths between group devices](../diagrams/vault-network-paths.png)
 
@@ -189,7 +204,7 @@ Table 3. Paths are tried in parallel, and the most direct one that works is used
 |---|---|---|
 | Local network | Bonjour or last known address | Same network only |
 | Direct over the internet | Both devices learn their public address by STUN, exchange it through the relay, and send UDP packets to each other at the same time (hole punching). A Mac or PC may also ask its router to open a port by UPnP, NAT-PMP or PCP. | Fails with some routers and mobile networks. One large study of a comparable method measured about 70% success [N1] |
-| Relay | Both devices hold an outgoing HTTPS connection to the relay | Needs a server. Works where only port 443 is open |
+| Relay | Both devices hold an outgoing HTTPS connection to the relay | Depends on relays run by Tailscale. Works where only port 443 is open |
 
 - **One session type.** All paths carry the same QUIC session with TLS 1.3 and the keys in section 5. If a path fails, the
   devices open a new session on another path and sync resumes.
@@ -197,7 +212,7 @@ Table 3. Paths are tried in parallel, and the most direct one that works is used
   the metadata it sees. They add most of the networking complexity and are therefore built second (VD-26).
 - **The relay does not store data.** Both devices must be online together. A Mac or PC left on at home meets this need. An
   encrypted mailbox for groups without one is a later option (VD-27).
-- **What the relay sees:** IP addresses, relay addresses, times and volumes. It can block traffic and cannot read or alter it undetected.
+- **What the relay operator, Tailscale, sees:** IP addresses, relay addresses, times and volumes. It can block traffic and cannot read or alter it undetected.
 
 ## 5. Security design
 
@@ -274,9 +289,9 @@ Table 5. Each phase ends with a check that can fail. No durations are given. The
 
 | Phase | Content | Exit check |
 |---|---|---|
-| 0. Desktop trials | A small Wails app on a Mac and a Windows PC that calls Go, uses the system key store, Touch ID or Windows Hello, and the clipboard options. Discovery and local network permission on both systems. A relay on a public server. | Post-quantum session between a Mac and a PC on the same network, and through the relay from two different networks. The same Mac layout on macOS 13 and 26 |
+| 0. Desktop trials | A small Wails app on a Mac and a Windows PC that calls Go, uses the system key store, Touch ID or Windows Hello, and the clipboard options. Discovery and local network permission on both systems. Relays from Tailscale's list. | Post-quantum session between a Mac and a PC on the same network, and through a relay from Tailscale's list from two different networks. The result records whether the relays accept the app and at what rate. The same Mac layout on macOS 13 and 26 |
 | 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly |
-| 2. `peer` | Key pairs, group key, enrolment by QR and text, sessions, clock comparison, removal, recovery; local network and relay paths; the relay program | A device joins locally and through the relay. Tests refuse a wrong device, a wrong group key, a reused or expired code, an unapproved join and tampering. After recovery, changes signed by the lost administering device are refused |
+| 2. `peer` | Key pairs, group key, enrolment by QR and text, sessions, clock comparison, removal, recovery; local network and relay paths; relay list and choice of region | A device joins locally and through the relay. Devices of a group still meet when their first region is unreachable. Tests refuse a wrong device, a wrong group key, a reused or expired code, an unapproved join and tampering. After recovery, changes signed by the lost administering device are refused |
 | 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries, after a network split and with wrong clocks |
 | 4. Vault core, Mac app and Windows app | Encryption at rest, entries, one-time codes, merge, import, sharing, groups; the 54 screens on both systems. The core is also compiled for iOS in CI | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal. One-time codes match the RFC 6238 test vectors. With two groups on one device, tests confirm that no record or key of one group reaches a device that is only in the other |
 | 5. Desktop release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated on both systems. **First release: Mac and Windows** |
@@ -299,7 +314,7 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
 | A device clock is wrong | An older password is shown as current | Clock comparison and warning; competing values kept |
 | Password and one-time code are kept in the same vault | A compromised vault opens the account despite two-step sign-in | The code is optional; advise a separate authenticator for critical accounts (GAP-44) |
 | Devices rarely online at the same time | Stale entries on phones; removals reach some devices late | Keep one Mac or PC on; show last sync time; later mailbox (VD-27) |
-| Relay unavailable, abused or abandoned | No sync between networks | Local sync continues; relay admits only registered devices; relay address is configurable |
+| Tailscale blocks the app, limits it or changes the list | No sync between networks, and nobody can join from another network | Local sync continues; written permission sought before release (GAP-36); the list address can be changed to other relays without a new version |
 | Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup for each group; own recovery kit for a personal vault (GAP-54) |
 | A password is copied from one group to another | More people can read it than intended; copies drift apart | Copy only, with a warning that names the receiving group; the original stays (VD-37) |
 | Several master passwords have to be remembered | A password is forgotten, or the same one is used for every group | Optional unlock by face or fingerprint; advice to choose different passwords (GAP-53) |
@@ -315,6 +330,9 @@ existing option for sharing entries in the meantime (NOT VERIFIED for current iO
   <https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy>, read through search excerpts only.
 - [B1] Bitwarden mobile issue 2389, <https://github.com/bitwarden/mobile/issues/2389>, on Argon2id in iOS AutoFill, read through search excerpts only.
 - [T1] Tailscale source v1.106.8 (2026-12-21): `LICENSE`, `derp/derp.go`, `cmd/derper/README.md`, `net/portmapper`, <https://github.com/tailscale/tailscale>.
+- [T2] Read on 2026-12-28. Relay list: <https://controlplane.tailscale.com/derpmap/default>. Tailscale documentation on DERP servers:
+  <https://tailscale.com/kb/1232/derp-servers>. Terms of service, updated 2026-08-25: <https://tailscale.com/terms>. The tool `tailcat` by Tailscale,
+  sections "Bring your own DERP relay" and "Stability": <https://github.com/tailscale/tailcat>, with its relay list <https://tailcat.dev/derpmap.json>.
 - [N1] *Challenging Tribal Knowledge: Large Scale Measurement Campaign on Decentralized NAT Traversal*, <https://arxiv.org/pdf/2510.27500>:
   70% ± 7.1%, for peers that reached the hole-punching stage. Read through search excerpts only.
 - [A2] Apple Developer Forums, threads 655920 and 693199, <https://developer.apple.com/forums/thread/693199>, on multicast. Read through search excerpts only.
