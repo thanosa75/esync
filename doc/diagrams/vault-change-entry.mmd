@@ -5,7 +5,7 @@ sequenceDiagram
   participant T as Tablet
   U->>P: Change a password
   P->>P: Create a record with timestamp and link to the replaced version
-  P->>P: Encrypt with a key derived from vault key and family key
+  P->>P: Encrypt with a key derived from vault key and group key
   P->>P: Sign and store the record
   P->>H: Send the record at the next sync
   H->>H: Check the signature and store

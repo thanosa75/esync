@@ -1,6 +1,6 @@
 # Gaps between the current code and the goals
 
-Status: **draft for owner review**, 2026-12-27, against `main` at `d7d144c`.
+Status: **draft for owner review**, 2026-12-28, against `main` at `d7d144c`.
 Size compares scope only: **S** a contained change, **M** several files, **L** a new subsystem.
 
 ## 1. Library gaps
@@ -35,7 +35,9 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-38 | The DERP and QUIC packages bring many dependencies, and the current Tailscale release needs Go 1.27.4 (esync uses 1.27.1). API stability for outside users is NOT VERIFIED. | Separate module for `peer`; pinned version; DERP kept behind a small interface | M |
 | GAP-39 | UPnP discovery uses multicast, which needs an Apple entitlement on iOS [A2]. It also has no use on mobile data. | Port mapping on Mac and PC only; one reachable side is sufficient for a direct connection | S |
 | GAP-40 | The pairing code holds network addresses and no relay name, and a joining device is not yet registered at the relay. | Built-in or entered relay address; temporary address derived from the code secret; time-limited admission | M |
-| GAP-41 | A lost administering device still holds the private family signing key. A person who unlocks it could sign changes that compete with those of the replacement device. | The recovery kit appoints the replacement and a new signing key pair replaces the old one. The rule that makes the recovery kit prevail over the lost device is still to be designed | M |
+| GAP-41 | A lost administering device still holds the private group signing key. A person who unlocks it could sign changes that compete with those of the replacement device. | The recovery kit appoints the replacement and a new signing key pair replaces the old one. The rule that makes the recovery kit prevail over the lost device is still to be designed | M |
+| GAP-47 | The design up to version 0.9 assumed one group for each app: one store, one member list and one set of keys. | Give every record, key, session and setting a group identifier, and run a separate `replica` for each group | M |
+| GAP-48 | An entry copied to another group is not linked to the original. After a password change, the copy is out of date without notice. | Accept in v1, and say so when copying. A local reminder on devices that hold both groups can follow later | S |
 
 ## 3. Security gaps
 
@@ -49,8 +51,13 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 | GAP-44 | An entry that holds both the password and the one-time code setup gives access to the website by itself. Two-step sign-in then no longer protects against a compromised vault. | State this in the setup help; advise a separate authenticator for critical accounts such as banks and the main email account | S |
 | GAP-45 | A one-time code depends on the device clock. RFC 6238 uses 30-second steps and recommends that websites allow at most one step for delay [R1], so the 2-minute clock warning is too coarse. | Warn from 30 seconds on devices that show codes (SYN-13) | S |
 | GAP-46 | Some websites use SHA-256, SHA-512, 8 digits or another step length. RFC 6238 permits the longer hashes [R1]. | Read these values from the `otpauth://` link; use SHA-1, 6 digits and 30 seconds for a bare key. Test against the RFC vectors. Counter-based codes (HOTP) are outside v1 | S |
+| GAP-49 | A relay used by two groups can link them by IP address and connection times, although the relay addresses differ (NET-11). | State the limit; allow a separate relay for each group | S |
+| GAP-50 | Several groups mean several recovery kits. If the administrator of a group loses both the device and the kit, nobody can add or remove people any more. | Print the group's name on each kit, check each kit at creation, and show in the settings when it was last checked | S |
+| GAP-51 | Deletion on a removed device depends on an unmodified app and on that device connecting again. | Replace the keys at removal and list the passwords to change (VLT-06); do not present the deletion as certain | S |
+| GAP-52 | A phone-based authenticator by krypt.co was also called Krypton. Its iOS code repository is archived and marked as deprecated [K1]. Who holds rights to the name is NOT VERIFIED. | Check trademarks, app stores and domains before identifiers are registered; keep the name in one place in the code | S |
+| GAP-53 | With a master password for each group, users may forget one or use the same one everywhere. If the passwords are the same, knowing one opens every group on the device. | Say so when the password is chosen; offer unlock by face or fingerprint for each group. The app cannot compare the passwords without all groups being open, and does not try | S |
 | GAP-20 | Nobody independent has reviewed the design. | External review before real use | L |
-| GAP-34 | There is no shared family key. Go's TLS and HPKE packages expose no mode for adding an external shared key. | Mix it in above them with HMAC and HKDF from the standard library; include this in the external review | M |
+| GAP-34 | There is no shared group key. Go's TLS and HPKE packages expose no mode for adding an external shared key. | Mix it in above them with HMAC and HKDF from the standard library; include this in the external review | M |
 | GAP-35 | The pairing code format is reusable, but it is printed as text only, and nothing limits its use to one join or a set time in a long-running app. | QR display and scanning; single use, expiry and approval in `peer` | M |
 
 ## 4. Platform gaps
@@ -72,4 +79,4 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 `peer` can build on existing code: `paircode`, `channel`, `handshake`, `record`, `wire`, `obs` and `fault` compile for macOS arm64
 and Windows amd64 and arm64 (checked 2026-12-23 with `go vet`; not executed on those systems).
 
-References [W1], [A1], [A2], [B1], [T1] and [R1] are listed in [README.md](README.md), section 8.
+References [W1], [A1], [A2], [B1], [T1], [R1] and [K1] are listed in [README.md](README.md), section 8.

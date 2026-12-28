@@ -2,8 +2,8 @@ sequenceDiagram
   participant P as Device A
   participant H as Device B
   P->>H: Open a session (local, direct or relayed)
-  P->>H: Prove device key and family key
-  H->>P: Prove device key and family key
+  P->>H: Prove device key and group key
+  H->>P: Prove device key and group key
   P->>H: Send the signed member list
   H->>P: Send the signed member list
   alt The other device has been removed

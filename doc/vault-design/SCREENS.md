@@ -1,7 +1,10 @@
 # Screens
 
-Status: **designs drawn, app not built**, 2026-12-27. The design has 39 screens, each drawn for iPhone, iPad, Mac and Windows (156 artboards).
-They are on the design canvas [Family vault app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh), which is private to its owner.
+Status: **designs drawn, app not built**, 2026-12-28. The design has 54 screens, each drawn for iPhone, iPad, Mac and Windows (216 artboards).
+They are on the design canvas [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh), which is private to its owner.
+The same canvas has a Press kit page with the logos, app icons, colours, rules for using the logo and a short description of the app.
+The logos are also stored there as SVG files, in `project/logos/`.
+The Colour options page compares six palettes. Option C was chosen (VD-39) and is applied to all screens.
 
 "Drawn" means that a design exists. A screen counts as built only when it runs in the app and has been checked on that system.
 
@@ -10,15 +13,17 @@ They are on the design canvas [Family vault app designs](https://claude.ai/artif
 | No. | Screen | Requirement | iPhone | iPad | Mac | Windows |
 |---|---|---|---|---|---|---|
 | 1.1 | Welcome | VLT-03 | Drawn | Drawn | Drawn | Drawn |
-| 1.2 | Create master password | SEC-V05 | Drawn | Drawn | Drawn | Drawn |
-| 1.3 | Print recovery kit | VLT-09 | Drawn | Drawn | Drawn | Drawn |
-| 1.4 | Check recovery kit | VLT-09 | Drawn | Drawn | Drawn | Drawn |
-| 1.5 | Join: scan or paste code | SEC-V06, NET-09 | Drawn | Drawn | Drawn | Drawn |
-| 1.6 | Join: compare numbers | SEC-V17 | Drawn | Drawn | Drawn | Drawn |
-| 1.7 | Join: receiving passwords | SYN-10 | Drawn | Drawn | Drawn | Drawn |
-| 1.8 | Join: stopped | SEC-V17 | Drawn | Drawn | Drawn | Drawn |
-| 1.9 | Use the recovery kit | VD-07 | Drawn | Drawn | Drawn | Drawn |
-| 1.10 | Locked | SEC-V08 | Drawn | Drawn | Drawn | Drawn |
+| 1.2 | Name your first group | VLT-13 | Drawn | Drawn | Drawn | Drawn |
+| 1.3 | Create master password | SEC-V05 | Drawn | Drawn | Drawn | Drawn |
+| 1.4 | Print recovery kit | VLT-09 | Drawn | Drawn | Drawn | Drawn |
+| 1.5 | Check recovery kit | VLT-09 | Drawn | Drawn | Drawn | Drawn |
+| 1.6 | Join: scan or paste code | SEC-V06, NET-09 | Drawn | Drawn | Drawn | Drawn |
+| 1.7 | Join: compare numbers | SEC-V17 | Drawn | Drawn | Drawn | Drawn |
+| 1.8 | Join: create master password | SEC-V05, VLT-13 | Drawn | Drawn | Drawn | Drawn |
+| 1.9 | Join: receiving passwords | SYN-10 | Drawn | Drawn | Drawn | Drawn |
+| 1.10 | Join: stopped | SEC-V17 | Drawn | Drawn | Drawn | Drawn |
+| 1.11 | Use the recovery kit | VD-07 | Drawn | Drawn | Drawn | Drawn |
+| 1.12 | Locked | SEC-V08 | Drawn | Drawn | Drawn | Drawn |
 
 ## 2. Everyday
 
@@ -36,7 +41,7 @@ They are on the design canvas [Family vault app designs](https://claude.ai/artif
 | 2.10 | Previous passwords | VLT-07 | Drawn | Drawn | Drawn | Drawn |
 | 2.11 | Recently deleted | VLT-01 | Drawn | Drawn | Drawn | Drawn |
 
-## 3. Family
+## 3. People
 
 | No. | Screen | Requirement | iPhone | iPad | Mac | Windows |
 |---|---|---|---|---|---|---|
@@ -57,12 +62,30 @@ They are on the design canvas [Family vault app designs](https://claude.ai/artif
 | No. | Screen | Requirement | iPhone | iPad | Mac | Windows |
 |---|---|---|---|---|---|---|
 | 4.1 | Settings | SEC-V08, SEC-V11, NET-07 | Drawn | Drawn | Drawn | Drawn |
-| 4.2 | Change master password | SEC-V05 | Drawn | Drawn | Drawn | Drawn |
+| 4.2 | Change the master password of a group | SEC-V05 | Drawn | Drawn | Drawn | Drawn |
 | 4.3 | Import passwords | VLT-08 | Drawn | Drawn | Drawn | Drawn |
 | 4.4 | Backup | VLT-08 | Drawn | Drawn | Drawn | Drawn |
 | 4.5 | Restore a backup | VLT-08 | Drawn | Drawn | Drawn | Drawn |
-| 4.6 | Move family management | VD-07 | Drawn | Drawn | Drawn | Drawn |
+| 4.6 | Move group management | VD-07 | Drawn | Drawn | Drawn | Drawn |
 | 4.7 | Sync status and clock warning | SYN-02, SYN-07, SYN-13 | Drawn | Drawn | Drawn | Drawn |
+
+## 5. Groups
+
+| No. | Screen | Requirement | iPhone | iPad | Mac | Windows |
+|---|---|---|---|---|---|---|
+| 5.1 | Add a group: new or join | VLT-13 | Drawn | Drawn | Drawn | Drawn |
+| 5.2 | New group | VLT-13 | Drawn | Drawn | Drawn | Drawn |
+| 5.3 | New group: create its master password | SEC-V05, VLT-13 | Drawn | Drawn | Drawn | Drawn |
+| 5.4 | Join another group | VLT-13, SEC-V06 | Drawn | Drawn | Drawn | Drawn |
+| 5.5 | Passwords of one group | VLT-14 | Drawn | Drawn | Drawn | Drawn |
+| 5.6 | One group open, one locked | VLT-18 | Drawn | Drawn | Drawn | Drawn |
+| 5.7 | Unlock a locked group | VLT-18 | Drawn | Drawn | Drawn | Drawn |
+| 5.8 | Settings of a group you manage | VLT-13, VLT-09 | Drawn | Drawn | Drawn | Drawn |
+| 5.9 | Settings of a group someone else manages | VLT-13 | Drawn | Drawn | Drawn | Drawn |
+| 5.10 | People in a group someone else manages | VLT-05, SYN-07 | Drawn | Drawn | Drawn | Drawn |
+| 5.11 | Move or copy, with warning | VLT-04, VLT-15 | Drawn | Drawn | Drawn | Drawn |
+| 5.12 | Leave a group | VLT-16 | Drawn | Drawn | Drawn | Drawn |
+| 5.13 | Removed from a group | VLT-16 | Drawn | Drawn | Drawn | Drawn |
 
 ## Using a one-time code
 
@@ -79,7 +102,7 @@ opens the account by itself (GAP-44).
 
 | System | Navigation | Notes |
 |---|---|---|
-| iPhone | Tabs at the bottom, one column | Camera for joining codes and one-time code setup |
-| iPad | Sidebar, list and details | Camera as on iPhone |
-| Mac | Sidebar, list and details; menu bar; Settings in a dialog | Same layout on macOS 13 to 26 (VD-32). Window corners, window buttons, menus and system dialogs follow the installed version |
-| Windows | Sidebar, list and details; Windows title bar | Codes are pasted as text |
+| iPhone | Tabs at the bottom, one column. Groups are chosen with buttons above the list | Camera for joining codes and one-time code setup |
+| iPad | Sidebar with a section for each group, list and details | Camera as on iPhone |
+| Mac | Sidebar with a section for each group, list and details; menu bar; Settings in a dialog | Same layout on macOS 13 to 26 (VD-32). Window corners, window buttons, menus and system dialogs follow the installed version |
+| Windows | Sidebar with a section for each group, list and details; Windows title bar | Codes are pasted as text |

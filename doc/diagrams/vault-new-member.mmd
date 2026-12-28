@@ -19,8 +19,9 @@ sequenceDiagram
   A->>N: Compare the numbers
   alt Numbers match
     A->>M: Approve
+    N->>P: Choose a master password for this group
     M->>M: Sign the new member list
-    M->>P: Send family key, member list and shared vault keys
+    M->>P: Send group key, member list and shared vault keys
     M->>P: Send the shared entries
   else Numbers differ, or none is shown
     A->>M: Reject

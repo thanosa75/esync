@@ -1,6 +1,6 @@
 # Requirements
 
-Status: **draft for owner review**, 2026-12-27. Keywords MUST, SHOULD and MAY follow `doc/INITIAL_REQS.md` §1.2.
+Status: **draft for owner review**, 2026-12-28. Keywords MUST, SHOULD and MAY follow `doc/INITIAL_REQS.md` §1.2.
 Origin: **S** = stated by the owner, **D** = derived from a stated requirement, **P** = proposed here.
 These apply to the new packages and the vault. The `esync` CLI keeps its own specification.
 
@@ -33,6 +33,12 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | VLT-10 | An entry MAY hold the setup key of a time-based one-time code (TOTP, RFC 6238 [R1]). The app MUST then show the current code and its remaining time, and copy the code in one action. | S |
 | VLT-11 | After a password is copied, the app MUST offer the one-time code of the same entry as the next copy action. | P |
 | VLT-12 | The app MUST accept a setup key as text or as an `otpauth://` link on all systems, and by camera on iPhone and iPad. It MUST refuse an invalid key and show a live code before saving. | P |
+| VLT-13 | One app MUST be able to hold several separate groups, for example Home and Office. A user MUST be able to create, name and join a group. | S |
+| VLT-14 | The app MUST list the entries of all groups together, of one group or of one vault. With more than one group, every entry MUST show its group. | P |
+| VLT-15 | An entry MUST NOT be moved between groups. It MAY be copied, after a warning that names the receiving group and the people who can read it. | S |
+| VLT-16 | After a member leaves a group or is removed from it, the app MUST delete that group's data from the member's devices when they learn of it. Other groups on the device MUST NOT be affected. | P |
+| VLT-17 | Each group MUST have its own encrypted backup file, opened with the recovery kit of that group. | S |
+| VLT-18 | Each group MUST open and lock on its own. Entries of a locked group MUST NOT be listed or searched, and the app MUST show that the group is locked. The app MUST be able to lock all groups in one action. | D |
 
 ## 3. Sync
 
@@ -45,7 +51,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SYN-05 | Interrupted sync MUST resume without loss or duplication. | D |
 | SYN-06 | A device MUST detect an altered record and a gap in any author's sequence. Withheld newest records cannot be detected by this means; SYN-07 makes them visible as an old sync time. | D |
 | SYN-07 | The app MUST show, for each device, when it last synced. | P |
-| SYN-08 | A device MUST be able to exchange records while its vault is locked. | P |
+| SYN-08 | A device MUST be able to exchange records of a group while that group is locked. | P |
 | SYN-09 | A device MUST pass on records written by other members' devices, so that two devices need not meet directly. | S |
 | SYN-10 | A device MUST join by pairing with one authorised device. Every other member device MUST then accept it without a new code. | D |
 | SYN-11 | No single device may be required for ordinary edits and sync. Only membership changes MAY depend on the administering device. | D |
@@ -64,9 +70,10 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | NET-05 | Loss of a path MUST lead to a retry on another path, and sync MUST resume. | D |
 | NET-06 | The relay MUST admit only registered devices and limit their traffic. | D |
 | NET-07 | The relay address MUST be configurable, and local sync MUST work without a relay. | P |
-| NET-08 | The relay address of a device MUST differ from its device identifier and change when the family key changes. | P |
+| NET-08 | The relay address of a device MUST differ from its device identifier and change when the group key changes. | P |
 | NET-09 | A new device MUST be able to join from any network, through the relay when there is no local path. | S |
 | NET-10 | The relay MUST admit a joining device only at the temporary address requested by the inviting device, and only until the code expires. | D |
+| NET-11 | A device MUST use a different relay address in each group. The relay setting MUST be separate for each group. | P |
 
 ## 4. Security
 
@@ -76,19 +83,20 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V02 | Device identities and records MUST be signed with ML-DSA-65. | S |
 | SEC-V03 | Stored entries, including titles and URLs, MUST be encrypted with AES-256-GCM or stronger. | S |
 | SEC-V04 | The algorithm set MUST be identified by a version in every record and session, so it can be replaced. | D |
-| SEC-V05 | The master password MUST be processed with Argon2id. Parameters are chosen per device and stored with the wrapped key. | P |
+| SEC-V05 | Each group MUST have its own master password on each device, processed with Argon2id. It MUST open that group only. Parameters are chosen per device and stored with the wrapped key. Unlocking by face or fingerprint MUST be switched on for each group separately. | S |
 | SEC-V06 | Enrolment MUST use a single-use code that expires, offered as a QR code and as text in the existing pairing-code format, and MUST be confirmed on the inviting device. | S |
-| SEC-V07 | Removing a member MUST replace the vault key, and removing a device from the family MUST also replace the family key. A device that has learned of the removal MUST NOT write under the old key. Offline devices may still do so until they sync, and the removed member could read those records if they obtained them. | D |
-| SEC-V08 | The vault MUST lock after inactivity, on system sleep and on request. | P |
+| SEC-V07 | Removing a member MUST replace the vault key, and removing a device from the group MUST also replace the group key. A device that has learned of the removal MUST NOT write under the old key. Offline devices may still do so until they sync, and the removed member could read those records if they obtained them. | D |
+| SEC-V08 | All groups MUST lock after inactivity, on system sleep and on request. | P |
 | SEC-V09 | Secrets, including one-time codes and their setup keys, MUST NOT appear in logs, crash reports or window titles. | D |
 | SEC-V10 | The interface MUST receive a password only when the user reveals that entry. Copying MUST be done outside the web view. One-time codes MUST be computed in the Go core, and a saved setup key MUST NOT be sent to the interface. | P |
 | SEC-V11 | The app MUST clear a copied password or one-time code after a set time, and exclude it from clipboard history and cross-device clipboard where the system allows. | P |
 | SEC-V12 | Production builds MUST load no remote content, apply a strict content security policy and disable web view inspection. | P |
 | SEC-V13 | An independent security review MUST precede use with real passwords. | P |
-| SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit family key. Sessions and entry decryption MUST require both. | S |
-| SEC-V15 | The family key MUST NOT appear in a code or on screen. The part used for sessions and the part used for entries MUST be derived separately, and the second MUST be unavailable while the vault is locked. | D |
-| SEC-V16 | Adding a person, removing a person or device, and appointing an administering device MUST be signed with the family signing key. Its private part MUST exist only on the administering device and in the recovery kit. | S |
+| SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit group key. Sessions and entry decryption MUST require both. | S |
+| SEC-V15 | The group key MUST NOT appear in a code or on screen. The part used for sessions and the part used for entries MUST be derived separately, and the second MUST be unavailable while the group is locked. | D |
+| SEC-V16 | Adding a person, removing a person or device, and appointing an administering device MUST be signed with the group signing key. Its private part MUST exist only on the administering device and in the recovery kit. | S |
 | SEC-V17 | When a device joins through the relay, both devices MUST show a matching number derived from both device keys, and the administrator MUST confirm it before approval. | D |
+| SEC-V18 | Groups MUST NOT share device key pairs, group keys, group signing keys, vault keys or recovery kits. A session MUST carry records of one group only. | D |
 
 Metadata remains visible to anyone holding a device's store: device identifiers, vault identifiers, record
 counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.

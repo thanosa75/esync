@@ -5,14 +5,14 @@ flowchart LR
     W["Key-receiving key pair"]
   end
   subgraph Shared["Shared"]
-    F["Family key: all family devices"]
+    F["Group key: all devices of the group"]
     V["Vault key: devices of vault members"]
   end
   subgraph Admin["Administering device and recovery kit"]
-    R["Family signing key: private half"]
+    R["Group signing key: private half"]
   end
   T -->|"proves the device"| Session["Session between devices"]
-  F -->|"proves the family"| Session
+  F -->|"proves the group"| Session
   W -->|"decrypts on delivery"| V
   V -->|"derives entry key"| Entry["Encrypted entry"]
   F -->|"derives entry key"| Entry

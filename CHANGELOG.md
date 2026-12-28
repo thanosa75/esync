@@ -14,8 +14,8 @@ and never prune or renumber them. Dates are when an entry was recorded.
 
 ### Added
 
-- `doc/vault-design/`: draft plan, walkthrough, requirements, gaps and decisions for a sync library and
-  a post-quantum family vault (2026-12-23). Not implemented; awaiting owner decisions.
+- `doc/vault-design/`: draft plan, walkthrough, screens, requirements, gaps and decisions for a sync library
+  and a post-quantum password vault, Krypton, for several groups (2026-12-23, updated 2026-12-28). Not implemented; awaiting owner decisions.
 - `--compact-code` flag, previously documented but missing (R-19, 2026-09-23).
 - `--version` reports the wire protocol version (R-22, 2026-09-23).
 - `ROI-fixes-Review-20260922.md`: remaining work ordered by ROI (Tier A/B/C/D),
