@@ -18,6 +18,7 @@ and never prune or renumber them. Dates are when an entry was recorded.
 - `doc/vault-design/`: draft plan, walkthrough, screens, requirements, gaps and decisions for a sync library
   and a post-quantum password vault, Krypton, for several groups (2026-12-23, updated 2026-12-28).
   Mac and Windows come first, iPhone and iPad later. Includes a prompt for writing the user stories. Not implemented.
+- `doc/vault-design/stories/`: 142 user stories for the Mac and Windows release, with index, dependencies and coverage tables (2026-12-28).
 - `--compact-code` flag, previously documented but missing (R-19, 2026-09-23).
 - `--version` reports the wire protocol version (R-22, 2026-09-23).
 - `ROI-fixes-Review-20260922.md`: remaining work ordered by ROI (Tier A/B/C/D),
