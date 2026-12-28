@@ -9,8 +9,8 @@ parallelised to saturate the link. No accounts, no daemon, no persistent state.
 See [`doc/ARCHITECTURE.md`](doc/ARCHITECTURE.md) and
 [`doc/INITIAL_REQS.md`](doc/INITIAL_REQS.md) for the full design.
 
-[`krypton/`](krypton/README.md) holds the plan, press kit and landing page of Krypton, a password vault
-that is planned to use esync. It is in design, and no code exists yet.
+[`doc/LIBRARY-PLAN.md`](doc/LIBRARY-PLAN.md) describes how the transfer engine is to become a Go library. No code of that
+plan exists yet.
 
 ## Install
 

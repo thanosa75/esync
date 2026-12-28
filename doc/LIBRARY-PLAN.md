@@ -1,16 +1,74 @@
-# Phase 1: Library groundwork
+# File-transfer library: plan
 
-Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner actions (OA numbers) are explained in [README.md](README.md).
+Status: **draft for owner review**, 2026-12-28. No code of this plan exists yet.
 
-**Exit check** (README.md of the plan, section 6): Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly.
+The transfer engine of esync becomes a Go library, and the `esync` command uses it. The library gives other programs a call to send or receive a directory, with progress events, cancellation and typed errors. The command keeps its flags, output, exit codes and wire protocol.
+
+This plan was goal 1 of the Krypton plan. Krypton now has its own repository, <https://github.com/thanosa75/krypton>, and does not use esync. The numbers of stories, requirements, gaps and decisions are unchanged.
+
+## 1. Package
+
+`transfer` wraps `internal/sender` and `internal/receiver`. Proposed outline, to be settled during implementation:
+
+```go
+func Send(ctx context.Context, opt SendOptions) (Summary, error)       // opt.OnCode receives the pairing code
+func Receive(ctx context.Context, code string, opt ReceiveOptions) (Summary, error)
+```
+
+## 2. Decisions
+
+| No. | Question | Decision | State |
+|---|---|---|---|
+| VD-01 | What happens to the transfer engine? | It becomes a library, and the `esync` command uses it | Settled |
+| VD-02 | Which licence and module path? | BSD-3-Clause, `github.com/thanosa75/esync` | Licence settled; path is a working default |
+| VD-11 | Does `transfer` support Windows? | Not in this work. `DEF-05` stays deferred | Working default |
+| VD-12 | Is the handshake of the command upgraded to post-quantum algorithms? | Later, as protocol version 3, because it breaks compatibility. The pairing secret already protects recorded traffic unless the code leaks | Working default |
+
+Accepting this plan changes §17 of [ARCHITECTURE.md](ARCHITECTURE.md): "nothing imports `sender` or `receiver` except `main`" becomes "except `transfer`". The rule that `golang.org/x/text` is the only dependency stays.
+
+## 3. Requirements
+
+Origin: S = stated by the owner, D = derived from a stated requirement, P = proposed.
+
+| No. | Requirement | Origin |
+|---|---|---|
+| LIB-01 | Another Go program MUST be able to import the packages with `go get`. | S |
+| LIB-02 | A library call MUST NOT exit the process, install signal handlers, or write to stdout or stderr. | D |
+| LIB-03 | Cancelling the caller's context MUST stop the operation and release its sockets and goroutines. | D |
+| LIB-04 | Several operations MUST be able to run in one process without sharing logs, counters or fatal-error handling. | D |
+| LIB-05 | Failures MUST be returned as errors that expose the existing `E<NNNN>` code. | D |
+| LIB-06 | The CLI MUST use the public `transfer` API and keep its flags, output, exit codes and wire protocol. | S |
+| LIB-07 | The library module MUST NOT depend on a user interface toolkit, a database or cgo. | P |
+| LIB-08 | Releases MUST carry semantic version tags. The API stays at v0 until a program outside the repository has used it. | P |
+
+## 4. Gaps
+
+GAP-02 is closed, GAP-08 is an accepted limit (VD-11), and the stories in section 5 close the others. File references are those of 2026-12-23. Size: S is small, M is medium.
+
+| No. | Gap | Evidence | Work | Size |
+|---|---|---|---|---|
+| GAP-01 | The module cannot be fetched by another program, and its packages are not importable. | `module esync` in `go.mod`; all packages are under `internal/` | Rename to `github.com/thanosa75/esync`; add public packages | M |
+| GAP-02 | The repository was public without a licence, so others had no clear right to use the library. | No `LICENSE` file at `d7d144c` | Closed: BSD-3-Clause, `LICENSE` added (VD-02) | S |
+| GAP-03 | Callers cannot cancel. `Run` builds its context from `context.Background()`. | `sender/run.go:151`, `receiver/run.go:355`, `channel/dial.go:36` | Derive from the caller's context | S |
+| GAP-04 | `Run` installs signal handlers and prints directly, including the pairing code. | `sender/run.go:145,154`, `receiver/run.go:410,554`; progress output in `obs/progress.go:39` | Move them to the CLI; return the code through a callback | S |
+| GAP-05 | `Run` returns an exit code and a summary; the cause is only logged. | `sender/run.go:31`, `receiver/run.go:350` | Return an error; map it to an exit code in the CLI | S |
+| GAP-06 | Fatal-error handling and the root log context are process-wide, and the CLI's handler calls `os.Exit`. | `obs/goroutine.go`, `cli.go:205` | Scope them to one operation | M |
+| GAP-07 | CI builds but runs no tests, and every push to `main` replaces the `latest` release. No versions exist. | `.github/workflows/build.yml`; R-01 in the ROI review | Run `make ci` in CI; tag versions | S |
+| GAP-08 | `transfer` cannot receive on Windows: `fsx.FreeBytes` is undefined there. | `GOOS=windows go build`: only `internal/receiver` and the root program fail | None in this plan (VD-11) | M |
+
+## 5. Stories
+
+KR-010 to KR-021 are the open issues of the milestone "File-transfer library" on GitHub. A story can start when the stories it depends on are complete.
+
+**Exit check:** Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly.
 
 ### KR-010 Run all checks before a build is published
 
 **As** a maintainer of esync, **I want** `make ci` to run on every pull request and every push to main, **so that** a change that breaks a test is not published.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: none. Screens: none. Gaps: GAP-07
+- Systems: Linux CI
+- Covers: none. Gaps: GAP-07
 - Depends on: none
 - Owner action needed: none
 - Assumes: none
@@ -32,11 +90,11 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer of another Go program, **I want** the module to be named github.com/thanosa75/esync, **so that** `go get` can find it.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-01. Screens: none. Gaps: GAP-01
+- Systems: Linux CI
+- Covers: LIB-01. Gaps: GAP-01
 - Depends on: KR-010
 - Owner action needed: none
-- Assumes: Q-01
+- Assumes: the module path of VD-02
 
 **Accepted when**
 1. Given the changed repository, when go.mod and all Go files are inspected, then go.mod says `module github.com/thanosa75/esync` (working default VD-02) and no file imports a path that starts with "esync/".
@@ -55,8 +113,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer who calls the transfer engine, **I want** `Run` to stop when the context that I give it is cancelled, **so that** I can end a transfer without ending the program.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-03. Screens: none. Gaps: GAP-03
+- Systems: Linux CI
+- Covers: LIB-03. Gaps: GAP-03
 - Depends on: KR-010
 - Owner action needed: none
 - Assumes: none
@@ -79,8 +137,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer who runs several transfers in one process, **I want** logs, counters and progress to belong to one operation, **so that** operations do not mix and nothing is written to the terminal.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-02, LIB-04. Screens: none. Gaps: GAP-06
+- Systems: Linux CI
+- Covers: LIB-02, LIB-04. Gaps: GAP-06
 - Depends on: KR-010
 - Owner action needed: none
 - Assumes: none
@@ -102,8 +160,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer who calls the transfer engine, **I want** a fault in a background goroutine to end only the operation that it belongs to, **so that** one defect does not end my program or go unnoticed.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-02, LIB-04, LIB-05. Screens: none. Gaps: GAP-06
+- Systems: Linux CI
+- Covers: LIB-02, LIB-04, LIB-05. Gaps: GAP-06
 - Depends on: KR-013
 - Owner action needed: none
 - Assumes: none
@@ -126,8 +184,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer who calls the transfer engine, **I want** `Run` to leave signals, stdout, stderr and process exit alone, **so that** a program with its own window or service can use it.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-02. Screens: none. Gaps: GAP-04
+- Systems: Linux CI
+- Covers: LIB-02. Gaps: GAP-04
 - Depends on: KR-012, KR-013
 - Owner action needed: none
 - Assumes: none
@@ -149,8 +207,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer who calls the transfer engine, **I want** `Run` to return an error that carries its E code, **so that** my program can react to the cause without reading logs.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-05. Screens: none. Gaps: GAP-05
+- Systems: Linux CI
+- Covers: LIB-05. Gaps: GAP-05
 - Depends on: KR-015, KR-014
 - Owner action needed: none
 - Assumes: none
@@ -172,8 +230,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer of another Go program, **I want** a public package `transfer` with `Send` and `Receive`, **so that** my program can copy a directory securely.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-01, LIB-02, LIB-03, LIB-04, LIB-05. Screens: none. Gaps: GAP-01
+- Systems: Linux CI
+- Covers: LIB-01, LIB-02, LIB-03, LIB-04, LIB-05. Gaps: GAP-01
 - Depends on: KR-011, KR-016
 - Owner action needed: none
 - Assumes: none
@@ -189,15 +247,15 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 
 **Checked by:** Automated tests with the race detector; a review of the `go doc` output.
 
-**Not included:** `peer` and `replica`; Windows support (working default VD-11); any new transfer feature.
+**Not included:** Windows support (working default VD-11); any new transfer feature.
 
 ### KR-018 Run the esync command on the public package
 
 **As** a user of the esync command, **I want** the command to use the public package and to behave as before, **so that** the library and the command change together and my daily use does not change.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-06. Screens: none. Gaps: none
+- Systems: Linux CI
+- Covers: LIB-06. Gaps: none
 - Depends on: KR-017
 - Owner action needed: none
 - Assumes: none
@@ -219,8 +277,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer of another Go program, **I want** a check of what the library module depends on, **so that** the library does not bring a window toolkit, a database or a C compiler into my build.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-07. Screens: none. Gaps: none
+- Systems: Linux CI
+- Covers: LIB-07. Gaps: none
 - Depends on: KR-017
 - Owner action needed: none
 - Assumes: none
@@ -234,15 +292,15 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 
 **Checked by:** The check itself, tried with the two failing branches.
 
-**Not included:** The rules for the module of `peer` and `replica` (KR-026).
+**Not included:** Rules for other modules.
 
 ### KR-020 Send, receive and cancel from a separate program
 
 **As** a developer of another Go program, **I want** a small sample program outside the module that uses `transfer`, **so that** I can see that the package works for an outside user and copy from the sample.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-01, LIB-03. Screens: none. Gaps: GAP-01
+- Systems: Linux CI
+- Covers: LIB-01, LIB-03. Gaps: GAP-01
 - Depends on: KR-017
 - Owner action needed: none
 - Assumes: none
@@ -264,8 +322,8 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **As** a developer of another Go program, **I want** numbered versions such as v0.1.0, **so that** I can depend on a fixed state of the library.
 
 - Kind: technical
-- Phase: 1. Systems: Linux CI
-- Covers: LIB-01, LIB-08. Screens: none. Gaps: GAP-07
+- Systems: Linux CI
+- Covers: LIB-01, LIB-08. Gaps: GAP-07
 - Depends on: KR-018, KR-020, KR-019
 - Owner action needed: none
 - Assumes: none
@@ -273,7 +331,7 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 **Accepted when**
 1. Given a pushed tag vX.Y.Z, when the workflow runs, then it runs `make ci` and publishes a release with the two binaries and SHA256SUMS, and `esync --version` of those binaries shows the tag.
 2. Given a tagged commit for which `make ci` fails, when the workflow runs, then no release is created.
-3. Given a tag that is not a valid semantic version, or is v1 or higher, when it is pushed, then the workflow refuses it with a message (LIB-08: versions stay v0 until the vault has used the API).
+3. Given a tag that is not a valid semantic version, or is v1 or higher, when it is pushed, then the workflow refuses it with a message (LIB-08: versions stay v0 until a program outside the repository has used the API).
 4. Given the first published tag, when `go get github.com/thanosa75/esync@v0.1.0` runs in an empty module, then it works and the sample of KR-020 builds against it without a `replace` line.
 5. Given an existing release or tag, when the workflow runs, then it does not overwrite it.
 6. Given the rolling `latest` release, when versions are published, then `latest` and scripts/install.sh keep working.
@@ -281,4 +339,4 @@ Stories KR-010 to KR-021. The form, the assumptions (Q numbers) and the owner ac
 
 **Checked by:** A trial tag such as v0.1.0-rc.1, then the sample built with the published version.
 
-**Not included:** Code signing (phase 5); tags of the second module (KR-064).
+**Not included:** Code signing.
