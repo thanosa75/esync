@@ -103,6 +103,12 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V18 | Groups MUST NOT share device key pairs, group keys, group signing keys, vault keys or recovery kits. A session MUST carry records of one group only. | D |
 | SEC-V19 | The recovery key MUST exist only in the printed recovery kit once the kit has been checked. A change signed with it MUST prevail over every change signed with a group signing key that it replaces. | D |
 
+**Open points.** The stories found three places where a rule is unclear or cannot be met as written. The owner has not decided them ([DECISIONS.md](DECISIONS.md), section 6):
+
+- SEC-V17 names the administrator, but members add their own further devices (VD-07). Assumed: the member confirms the number for those (Q-41).
+- SEC-V07 does not say who replaces the key of a personal vault. Assumed: another device of the same person (Q-40).
+- VLT-19 cannot be met for group backups saved before management moved to another person (Q-39).
+
 Metadata remains visible to anyone holding a device's store: device identifiers, vault identifiers, record
 counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.
 
@@ -123,7 +129,8 @@ Proposed capacity target: 5,000 entries and 25 devices per shared vault. The sta
 and 3 to 10 desktop). Each key change produces one 1,168-byte wrapped key per device, or 29,200 bytes for 25 devices. If every entry had 10 versions, signatures alone
 would need about 165 MB (50,000 × 3,309 bytes), so compaction or batch signing is needed at that size (GAP-13).
 
-References [R1] and [G1] are listed in [README.md](README.md), section 8. The screens that meet these requirements are listed in [SCREENS.md](SCREENS.md).
+References [R1] and [G1] are listed in [README.md](README.md), section 8. The screens that meet these requirements are listed in [SCREENS.md](SCREENS.md) and drawn in the approved design, [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea) (VD-42).
+The stories for each requirement are listed in [stories/README.md](stories/README.md), section 7.
 
 ## 6. Outside both releases
 

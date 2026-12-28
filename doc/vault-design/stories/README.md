@@ -1,7 +1,8 @@
 # User stories for Krypton
 
 Status: **draft for owner review**, 2026-12-28. 142 stories for the Mac and Windows release: 48 user stories and 94 technical stories. No code exists yet.
-They follow the plan in [../README.md](../README.md), version 0.13, and the rules in [../USER-STORIES-PROMPT.md](../USER-STORIES-PROMPT.md).
+The approved screen design is the canvas [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea) (VD-42), which is private to its owner. Its Checklist page lists all 54 screens.
+They follow the plan in [../README.md](../README.md), version 0.14, and the rules in [../USER-STORIES-PROMPT.md](../USER-STORIES-PROMPT.md).
 
 | Phase | Stories | Count | File |
 |---|---|---|---|
@@ -17,6 +18,7 @@ They follow the plan in [../README.md](../README.md), version 0.13, and the rule
 
 - **Depends on** names the direct dependencies only. A story can start when all of them are complete. Stories without a common dependency can be built at the same time.
 - **Owner action needed** uses OA-1 to OA-6, the numbered actions in [DECISIONS.md](../DECISIONS.md), section 2.
+- **Design** names the screens that the story builds or changes, with the numbers and names of the approved design. Screens are built and checked against it.
 - **Assumes** names the questions in section 5 of this file. A different answer changes the story.
 - A story is complete when every criterion is met, its tests are in the same pull request, and `make ci` or the CI of its module passes.
 
@@ -289,7 +291,7 @@ No settled decision contradicts another one. The stories use these assumptions u
 | Q-28 | How many devices sync at once? | At most 3 sessions for each group. Devices seen most often in the last 7 days come first. | KR-060 |
 | Q-29 | How much may the app ask of a public relay? | Trial: 3 regions, 10 MiB in total, one connection per device per minute. App: 256 KiB per second for each group. | KR-008, KR-024, KR-044 |
 | Q-30 | How does a locked device receive new keys? | Each device has two receiving key pairs. One works while locked, for the new session part. The other works only while open, for the group key and vault keys. | KR-022, KR-027, KR-039 |
-| Q-31 | Which values apply where only the design canvas gives them? | The canvas ranks below the documents. Used from it: master password of at least 12 characters; lock after 2, 5, 15 or 60 minutes; clear after 30, 60 or 120 seconds. Its text "Kept for 30 days" contradicts VD-18 and is not used. | KR-076, KR-086, KR-087, KR-089, KR-090, KR-091, KR-104, KR-105, KR-110, KR-118, KR-127 |
+| Q-31 | Which values apply where only the design canvas gives them? | The canvas is the approved screen design (VD-42). Where it contradicts a written rule, the rule applies until the owner decides. Used from it: master password of at least 12 characters; lock after 2, 5, 15 or 60 minutes; clear after 30, 60 or 120 seconds. Its texts about 30 days in Recently Deleted (screens 2.9 and 2.11) contradict VD-18 and are not used. | KR-076, KR-086, KR-087, KR-089, KR-090, KR-091, KR-104, KR-105, KR-110, KR-118, KR-127 |
 | Q-32 | May the check of the recovery kit be postponed? | Yes. Until it succeeds, the recovery key stays on the device, encrypted under the master password. The kit may be saved as a PDF file. | KR-076, KR-111, KR-113, KR-114, KR-122 |
 | Q-33 | What does a group backup contain? | The member list, all shared vaults and the personal vault of the administrator. Restoring never replaces a newer value. | KR-112, KR-119, KR-120, KR-121, KR-123, KR-141 |
 | Q-34 | Is there one administering device for each group or for each shared vault? | One for each group. GAP-14 says "per shared vault". It belongs to every shared vault, and access is set for each vault. | KR-079, KR-098, KR-099, KR-100, KR-101, KR-121, KR-123 |
@@ -488,7 +490,7 @@ Where accepted limits are told to the user: GAP-17 in KR-128, GAP-44 in KR-094, 
 
 ## 9. Coverage of the screens
 
-Every screen is also checked on both systems by KR-131.
+The table has the 54 screens of the Checklist page of the [approved design](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea). Every screen is also checked on both systems by KR-131.
 
 | Screen | Name | Mac | Windows |
 |---|---|---|---|

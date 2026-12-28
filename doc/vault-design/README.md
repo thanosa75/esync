@@ -3,10 +3,11 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.13, 2026-12-28. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared group key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: group setup and group signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams. 0.8: Wails v3.2.0. 0.9: one-time codes, chosen design and screen checklist. 0.10: several separate groups, such as Home and Office; "family" becomes "group". 0.11: app name Krypton, one master password for each group. 0.12: Mac and Windows first, iPhone and iPad later; a rule for every gap. 0.13: relays from Tailscale's public list, BSD-3-Clause licence |
+| Version | 0.14, 2026-12-28. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared group key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: group setup and group signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams. 0.8: Wails v3.2.0. 0.9: one-time codes, chosen design and screen checklist. 0.10: several separate groups, such as Home and Office; "family" becomes "group". 0.11: app name Krypton, one master password for each group. 0.12: Mac and Windows first, iPhone and iPad later; a rule for every gap. 0.13: relays from Tailscale's public list, BSD-3-Clause licence. 0.14: user stories, approved screen design, open assumptions |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.2.0 |
-| Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [SCREENS.md](SCREENS.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) · [USER-STORIES-PROMPT.md](USER-STORIES-PROMPT.md) |
+| Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [SCREENS.md](SCREENS.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) · [USER-STORIES-PROMPT.md](USER-STORIES-PROMPT.md) · [stories](stories/README.md) |
+| Screen design | [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea), approved by the owner (VD-42). The canvas is private to its owner |
 
 ## 1. Summary
 
@@ -111,7 +112,7 @@ concurrent edits.
 - **One-time codes.** An entry may hold the setup key for a website's two-step sign-in (TOTP). The Go core computes the
   6-digit code, and everyone with access to the entry sees the same one. After the password is copied, the app offers the code as the next copy.
 - **Layout.** The app draws its own sidebar, toolbar and cards, so the Mac layout is the same from macOS 13 to 26.
-  [SCREENS.md](SCREENS.md) lists all 54 screens for iPhone, iPad, Mac and Windows.
+  The approved design is the canvas [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea) (VD-42). [SCREENS.md](SCREENS.md) lists its 54 screens for iPhone, iPad, Mac and Windows.
 - **Joining.** An existing device shows a QR code, with the same code as text for a PC without a camera. It is the
   current esync pairing code: 47 characters for one IPv4 address, longer with more addresses or IPv6.
   The user then approves the new device on the existing one, which sends it the group key.
@@ -286,14 +287,15 @@ Upgrading it breaks the protocol and is a separate choice (VD-12).
 ## 6. Phases
 
 Table 5. Each phase ends with a check that can fail. No durations are given. The first release follows phase 5.
+The work of phases 0 to 5 is divided into 142 stories in [stories/README.md](stories/README.md), with their order and dependencies.
 
 | Phase | Content | Exit check |
 |---|---|---|
-| 0. Desktop trials | A small Wails app on a Mac and a Windows PC that calls Go, uses the system key store, Touch ID or Windows Hello, and the clipboard options. Discovery and local network permission on both systems. Relays from Tailscale's list. | Post-quantum session between a Mac and a PC on the same network, and through a relay from Tailscale's list from two different networks. The result records whether the relays accept the app and at what rate. The same Mac layout on macOS 13 and 26 |
+| 0. Desktop trials | A small Wails app on a Mac and a Windows PC that calls Go, uses the system key store, Touch ID or Windows Hello, and the clipboard options. SQLite on both systems (VD-10). Discovery and local network permission on both systems. Relays from Tailscale's list. | Post-quantum session between a Mac and a PC on the same network, and through a relay from Tailscale's list from two different networks. The result records whether the relays accept the app and at what rate. The same Mac layout on macOS 13 and 26 |
 | 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly |
 | 2. `peer` | Key pairs, group key, enrolment by QR and text, sessions, clock comparison, removal, recovery; local network and relay paths; relay list and choice of region | A device joins locally and through the relay. Devices of a group still meet when their first region is unreachable. Tests refuse a wrong device, a wrong group key, a reused or expired code, an unapproved join and tampering. After recovery, changes signed by the lost administering device are refused |
 | 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries, after a network split and with wrong clocks |
-| 4. Vault core, Mac app and Windows app | Encryption at rest, entries, one-time codes, merge, import, sharing, groups; the 54 screens on both systems. The core is also compiled for iOS in CI | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal. One-time codes match the RFC 6238 test vectors. With two groups on one device, tests confirm that no record or key of one group reaches a device that is only in the other |
+| 4. Vault core, Mac app and Windows app | Encryption at rest, entries, one-time codes, merge, import, sharing, groups; the 54 screens on both systems, as in the approved design (VD-42). The core is also compiled for iOS in CI | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal. One-time codes match the RFC 6238 test vectors. With two groups on one device, tests confirm that no record or key of one group reaches a device that is only in the other |
 | 5. Desktop release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated on both systems. **First release: Mac and Windows** |
 | 6. iPhone and iPad apps | Starts with a trial on a physical iPhone: Wails calling Go, Keychain, Face ID, and a session to a Mac on the local network and on mobile data. If it fails, the fallback in VD-03 applies. Then the same core and screens | The phase 4 scenario with at least two iPhones or iPads added, including after suspension and on mobile data. The phase 5 checks repeated for iOS. **Second release: iPhone and iPad** |
 | 7. Direct connections | STUN, hole punching, router port opening | Direct path between two home networks; automatic return to the relay when it is blocked |

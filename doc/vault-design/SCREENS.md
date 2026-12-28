@@ -1,13 +1,20 @@
 # Screens
 
-Status: **designs drawn, app not built**, 2026-12-28. The design has 54 screens, each drawn for iPhone, iPad, Mac and Windows (216 artboards).
-They are on the design canvas [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh), which is private to its owner.
+Status: **design approved by the owner (VD-42), app not built**, 2026-12-28. The design has 54 screens, each drawn for iPhone, iPad, Mac and Windows (216 artboards).
+They are on the design canvas [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea), which is private to its owner.
+Anyone else who builds or checks a screen needs access from the owner or an exported copy. The canvas has one page for each of the sections 1 to 5 below.
+Its Checklist page lists all 54 screens. The numbers and names below were compared with that page on 2026-12-28 and are the same.
+The requirement column differs for 1.4, 1.5, 1.11, 4.4 and 4.6. The entries below are the more recent ones for these five screens.
+The stories that build each screen are listed in [stories/README.md](stories/README.md), section 9.
 The same canvas has a Press kit page with the logos, app icons, colours, rules for using the logo and a short description of the app.
 The logos are also stored there as SVG files, in `project/logos/`.
 The Colour options page compares six palettes. Option C was chosen (VD-39) and is applied to all screens.
 The Mac and Windows columns belong to the first release, iPhone and iPad to the second (VD-40).
 
-"Drawn" means that a design exists. A screen counts as built only when it runs in the app and has been checked on that system.
+"Drawn" means that an approved design exists. A screen counts as built only when it runs in the app and has been checked against the design on that system.
+
+**Open point.** Screens 2.9 and 2.11 say that a deleted entry is kept for 30 days. VD-18 deletes nothing in the first release. The stories assume that
+entries are kept and that these texts change (Q-31 in [DECISIONS.md](DECISIONS.md), section 6).
 
 ## 1. Start
 
@@ -23,7 +30,7 @@ The Mac and Windows columns belong to the first release, iPhone and iPad to the 
 | 1.8 | Join: create master password | SEC-V05, VLT-13 | Drawn | Drawn | Drawn | Drawn |
 | 1.9 | Join: receiving passwords | SYN-10 | Drawn | Drawn | Drawn | Drawn |
 | 1.10 | Join: stopped | SEC-V17 | Drawn | Drawn | Drawn | Drawn |
-| 1.11 | Use the recovery kit | VD-07 | Drawn | Drawn | Drawn | Drawn |
+| 1.11 | Use the recovery kit | SEC-V19, VLT-09 | Drawn | Drawn | Drawn | Drawn |
 | 1.12 | Locked | SEC-V08 | Drawn | Drawn | Drawn | Drawn |
 
 ## 2. Everyday
@@ -67,7 +74,7 @@ The Mac and Windows columns belong to the first release, iPhone and iPad to the 
 | 4.3 | Import passwords | VLT-08 | Drawn | Drawn | Drawn | Drawn |
 | 4.4 | Backup | VLT-08, VLT-17, VLT-19 | Drawn | Drawn | Drawn | Drawn |
 | 4.5 | Restore a backup | VLT-08 | Drawn | Drawn | Drawn | Drawn |
-| 4.6 | Move group management | VD-07 | Drawn | Drawn | Drawn | Drawn |
+| 4.6 | Move group management | SEC-V16 | Drawn | Drawn | Drawn | Drawn |
 | 4.7 | Sync status and clock warning | SYN-02, SYN-07, SYN-13 | Drawn | Drawn | Drawn | Drawn |
 
 ## 5. Groups

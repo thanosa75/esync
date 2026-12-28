@@ -3,13 +3,19 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** This describes the proposed design. None of it is implemented. |
-| Version | 0.13, 2026-12-28 |
+| Version | 0.14, 2026-12-28 |
 | Audience | Project owner |
-| Companions | [README.md](README.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
+| Companions | [README.md](README.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) · [SCREENS.md](SCREENS.md) · [stories](stories/README.md) |
+| Screen design | [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea), approved by the owner (VD-42). The canvas is private to its owner |
 
 A group is a set of people who share vaults, for example Home or Office. A device joins a group once, by a single-use code from a device that is already enrolled. From then on it syncs with any
 other device of the group it can reach, and no device holds a master copy. One administering device adds and removes people.
 Sections 1 to 9 describe one group. Section 10 describes several groups in one app.
+
+Each section names its screens by the numbers on the Checklist page of the approved design. [SCREENS.md](SCREENS.md) has the same list of 54 screens.
+
+Paragraphs marked **Assumed** fill a gap in the design. The stories use them, and the owner has not confirmed them. The Q numbers refer to
+[stories/README.md](stories/README.md), section 5.
 
 | Process | Section |
 |---|---|
@@ -43,6 +49,8 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 
 ## 2. New group
 
+**Screens.** 1.1 Welcome; 1.2 Name your first group; 1.3 Create master password; 1.4 Print recovery kit; 1.5 Check recovery kit.
+
 ![Sequence for creating a group on the first device](../diagrams/vault-new-group.png)
 
 *Figure 2. The first device creates all group secrets and becomes the administering device.*
@@ -55,6 +63,9 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 4. The app prints the recovery kit. The user types it back as a check, and the app then erases the recovery key from the device. Whoever holds the kit can take over administration, so it must be stored securely.
 
 ## 3. New member
+
+**Screens.** 1.6 Join: scan or paste code; 1.7 Join: compare numbers; 1.8 Join: create master password; 1.9 Join: receiving passwords;
+1.10 Join: stopped; 3.2 Add: who is it for; 3.3 Add: joining code; 3.4 Add: compare numbers; 3.5 Add: done; 3.6 Add: stopped.
 
 ![Sequence for adding a new member, including the six-digit check](../diagrams/vault-new-member.png)
 
@@ -76,6 +87,9 @@ If the numbers differ, or the new device shows none, the administrator rejects t
 
 ## 4. Further device of a member
 
+**Screens.** 1.6 Join: scan or paste code; 1.7 Join: compare numbers; 1.8 Join: create master password; 1.9 Join: receiving passwords;
+1.10 Join: stopped; 3.2 Add: who is it for; 3.3 Add: joining code; 3.4 Add: compare numbers; 3.5 Add: done; 3.6 Add: stopped.
+
 ![Sequence for adding a further device from a member's existing device](../diagrams/vault-further-device.png)
 
 *Figure 4. A member adds further devices without the administrator.*
@@ -85,7 +99,11 @@ new one as belonging to the same member. The signed addition spreads in normal s
 device without another code. The master password of the group is chosen again on the new device. It can be the same as on the first one
 or different, because it never leaves a device.
 
+**Assumed (Q-41).** The member compares and confirms the six-digit number on the existing device. The administrator is not involved.
+
 ## 5. Connection and sync
+
+**Screens.** 4.7 Sync status and clock warning.
 
 ![Sequence for connecting two devices and exchanging missing records](../diagrams/vault-sync.png)
 
@@ -97,7 +115,13 @@ or different, because it never leaves a device.
 4. They compare clocks and warn the user if the difference is more than 2 minutes.
 5. Each states the last record it holds from every author, and each sends what the other lacks. This includes records written on third devices.
 
+**Assumed (Q-28).** A device holds at most three sessions for each group at once, and prefers devices seen most often in the last 7 days.
+
 ## 6. Changing an entry
+
+**Screens.** 2.1 Password list; 2.2 Entry with one-time code; 2.3 After Copy Password: Copy Code; 2.4 New password with code setup;
+2.5 Edit password; 2.7 No passwords yet; 2.8 No search results; 2.9 Delete password; 2.10 Previous passwords; 2.11 Recently deleted;
+4.3 Import passwords.
 
 ![Sequence for changing a password on a phone and receiving it on a tablet through a PC](../diagrams/vault-change-entry.png)
 
@@ -108,6 +132,8 @@ signed by the device that made it, and passed on by any device that holds it. Cr
 
 ## 7. Competing edits
 
+**Screens.** 2.6 Two versions.
+
 ![Decision flow for two versions of the same entry](../diagrams/vault-conflict.png)
 
 *Figure 7. Timestamps decide only between edits made independently of each other.*
@@ -116,6 +142,9 @@ If two people change the same password without having seen each other's edit, th
 kept and flagged, so a wrong clock cannot erase it.
 
 ## 8. Removing a member or a device
+
+**Screens.** 3.1 People, devices and vaults; 3.7 What a person can see; 3.8 Remove device; 3.9 Passwords to change; 3.10 New shared vault;
+3.11 Who can use a vault.
 
 ![Sequence for removing a member and replacing the keys](../diagrams/vault-remove-member.png)
 
@@ -132,7 +161,19 @@ a copy could survive (GAP-51).
 
 A device that has not synced since the removal still accepts the removed devices. Removing a single lost or stolen device follows the same steps.
 
+**Assumed for the details of a removal:**
+
+- *Devices that were offline (Q-24).* The old group key and relay address stay in use until all remaining devices have confirmed the new key.
+  A session under the old key carries only the member list and the wrapped keys. The removed device receives only the notice of its removal.
+- *Locked devices (Q-30).* Each device has two receiving key pairs. One works while the group is locked and receives the new session part of the group key.
+  The other works only while the group is open, and receives the group key and the vault keys.
+- *Records of the removed device (Q-27).* The signed removal names the last accepted record number of that device. Later records are refused.
+- *Personal vaults (Q-40).* The administering device does not hold the key of another member's personal vault. Another device of the same person replaces
+  it at its next sync. Without such a device the key is not replaced.
+
 ## 9. Loss of the administering device
+
+**Screens.** 1.11 Use the recovery kit; 4.4 Backup; 4.5 Restore a backup; 4.6 Move group management.
 
 ![Sequence for appointing a replacement administering device from the recovery kit](../diagrams/vault-lost-admin.png)
 
@@ -149,10 +190,21 @@ member list therefore carries a recovery number, which only the recovery key can
 recovery number. It ignores later changes signed with the old group signing key, including devices admitted by them. A device that has not yet
 received the recovery change still accepts the lost device, as with any removal. The external review must examine this rule (VD-41).
 
+**Assumed for recovery.** A device outside the group needs the backup file as well as the kit (Q-25). If the kit is used on two devices at the same time, both lists
+carry the same recovery number. The change with the lower SHA-256 hash then wins, and the other device is told (Q-26).
+
 **Handing over management while the device is still available.** The administering device signs the new one's group signing key. The recovery
 kit stays valid and must be handed over with the role. The new administrator can replace it by entering the old one.
 
+**Assumed (Q-39).** Group backups saved before the handover still hold the personal vault of the former administrator, and the group kit opens them. The app
+says so before the move.
+
 ## 10. Several groups in one app
+
+**Screens.** 1.12 Locked; 4.1 Settings; 4.2 Change the master password of a group; 5.1 Add a group: new or join; 5.2 New group;
+5.3 New group: create its master password; 5.4 Join another group; 5.5 Passwords of one group; 5.6 One group open, one locked;
+5.7 Unlock a locked group; 5.8 Settings of a group you manage; 5.9 Settings of a group someone else manages;
+5.10 People in a group someone else manages; 5.11 Move or copy, with warning; 5.12 Leave a group; 5.13 Removed from a group.
 
 Each group is separate: its own people, administering device, keys, recovery kit and backup file. Each group also has its
 own master password on each device (VD-35).
@@ -176,6 +228,9 @@ names the people who will be able to read the copy and asks for confirmation. Th
 
 **Leaving a group.** The app deletes that group's data from the device and keeps the other groups. The administering device must first
 hand over the management of the group. If the member is removed by the administrator, the app does the same and says which group was removed.
+
+**Assumed (Q-23, Q-38).** The data is deleted at once. The app tries for 10 seconds to send a signed notice to the group. The member list and keys change when the
+administrator confirms the removal.
 
 ## Rendering the diagrams
 

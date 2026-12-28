@@ -7,7 +7,7 @@ Size compares scope only: **S** a contained change, **M** several files, **L** a
 
 All 54 gaps have a rule and, where work is needed, a phase. 40 are planned work, 8 are limits that the design accepts,
 5 also need an action by the owner ([DECISIONS.md](DECISIONS.md), section 2) and 1 is closed. The planned work is not done: the vault code does not exist yet.
-The phases are those of [README.md](README.md), section 6.
+The phases are those of [README.md](README.md), section 6. The stories for each gap are listed in [stories/README.md](stories/README.md), section 8.
 
 | Gap | State | Phase |
 |---|---|---|
@@ -72,8 +72,8 @@ The phases are those of [README.md](README.md), section 6.
 |---|---|---|---|---|
 | GAP-01 | The module cannot be fetched by another program, and its packages are not importable. | `module esync` in `go.mod`; all packages are under `internal/` | Rename to `github.com/thanosa75/esync`; add public packages | M |
 | GAP-02 | The repository was public without a licence, so others had no clear right to use the library. | No `LICENSE` file at `d7d144c` | Closed: BSD-3-Clause, `LICENSE` added (VD-02) | S |
-| GAP-03 | Callers cannot cancel. `Run` builds its context from `context.Background()`. | `sender/run.go:151`, `receiver/run.go:355` | Derive from the caller's context | S |
-| GAP-04 | `Run` installs signal handlers and prints directly, including the pairing code. | `sender/run.go:145,154`, `receiver/run.go:410,554` | Move both to the CLI; return the code through a callback | S |
+| GAP-03 | Callers cannot cancel. `Run` builds its context from `context.Background()`. | `sender/run.go:151`, `receiver/run.go:355`, `channel/dial.go:36` | Derive from the caller's context | S |
+| GAP-04 | `Run` installs signal handlers and prints directly, including the pairing code. | `sender/run.go:145,154`, `receiver/run.go:410,554`; progress output in `obs/progress.go:39` | Move them to the CLI; return the code through a callback | S |
 | GAP-05 | `Run` returns an exit code and a summary; the cause is only logged. | `sender/run.go:31`, `receiver/run.go:350` | Return an error; map it to an exit code in the CLI | S |
 | GAP-06 | Fatal-error handling and the root log context are process-wide, and the CLI's handler calls `os.Exit`. | `obs/goroutine.go`, `cli.go:205` | Scope them to one operation | M |
 | GAP-07 | CI builds but runs no tests, and every push to `main` replaces the `latest` release. No versions exist. | `.github/workflows/build.yml`; R-01 in the ROI review | Run `make ci` in CI; tag versions | S |
@@ -88,7 +88,7 @@ The phases are those of [README.md](README.md), section 6.
 | GAP-11 | A device cannot be found again after its address changes. mDNS was deferred (`DEF-06`). | Last known address, local discovery and manual address | M |
 | GAP-12 | Devices on different networks cannot connect; the CLI excludes this (`NG-04`). | DERP relays from Tailscale's list in v1, then direct connections (README section 4) | L |
 | GAP-13 | An immutable record history grows without limit, and ML-DSA-65 adds 3,309 bytes to each record. | Keep the full history in the first release and measure it at the capacity target. Decide on cleanup for iPhone in phase 6 (VD-18) | S |
-| GAP-14 | Two administering devices could change membership at the same time while offline. | One administering device per shared vault in v1, transferable and recoverable (VD-07) | M |
+| GAP-14 | Two administering devices could change membership at the same time while offline. | One administering device in v1, transferable and recoverable (VD-07). The stories assume one for each group (Q-34) | M |
 | GAP-30 | Pairing is between two machines. Pairing every pair among 20 devices would take 190 codes. | Signed member list that spreads with the records; each device pairs once | M |
 | GAP-31 | With many devices, a removal reaches some of them late. Until then they still accept the removed device. | Exchange the member list before records in every session; show which devices have not yet confirmed a removal | M |
 | GAP-32 | Many phones and PCs could all connect to each other at once. | Limit concurrent sessions and prefer devices that are switched on; measure with 25 simulated devices | S |
@@ -119,7 +119,7 @@ The phases are those of [README.md](README.md), section 6.
 | GAP-51 | Deletion on a removed device depends on an unmodified app and on that device connecting again. | Replace the keys at removal and list the passwords to change (VLT-06); do not present the deletion as certain | S |
 | GAP-52 | A phone-based authenticator by krypt.co was also called Krypton. Its iOS code repository is archived and marked as deprecated [K1]. Who holds rights to the name is NOT VERIFIED. | Check trademarks, app stores and domains before identifiers are registered; keep the name in one place in the code | S |
 | GAP-53 | With a master password for each group, users may forget one or use the same one everywhere. If the passwords are the same, knowing one opens every group on the device. | Say so when the password is chosen; offer unlock by face or fingerprint for each group. The app cannot compare the passwords without all groups being open, and does not try | S |
-| GAP-54 | A member who forgets the master password on their only device loses their personal vault. The administrator can let them join again, but cannot open that vault and must not be able to. | Offer members a recovery kit of their own, which opens the backup of their personal vault (VLT-19) | S |
+| GAP-54 | A member who forgets the master password on their only device loses their personal vault. The administrator can let them join again, but cannot open that vault and must not be able to. | Offer members a recovery kit of their own, which opens the backup of their personal vault (VLT-19). Replacing the key of a personal vault after a device is removed is an open point (Q-40) | S |
 | GAP-20 | Nobody independent has reviewed the design. | External review before real use | L |
 | GAP-34 | There is no shared group key. Go's TLS and HPKE packages expose no mode for adding an external shared key. | Mix it in above them with HMAC and HKDF from the standard library; include this in the external review | M |
 | GAP-35 | The pairing code format is reusable, but it is printed as text only, and nothing limits its use to one join or a set time in a long-running app. | QR display and scanning; single use, expiry and approval in `peer` | M |
@@ -129,7 +129,7 @@ The phases are those of [README.md](README.md), section 6.
 | ID | Finding | Needed | Size |
 |---|---|---|---|
 | GAP-21 | Wails has supported iOS only since v3.2.0 [W1]. This project has not tested it on an iPhone. | Trial at the start of phase 6 and native fallback (VD-03) | M |
-| GAP-22 | iOS builds need a Mac with full Xcode [W1]. The current development machine runs Linux, so the iOS build of the reusable packages is **NOT VERIFIED**. | A Mac, an iPhone and Apple Developer Program membership | S |
+| GAP-22 | iOS builds need a Mac with full Xcode [W1]. The current development machine runs Linux, so the iOS build of the reusable packages is **NOT VERIFIED**. `go vet` for `ios/arm64` failed on Linux without cgo on 2026-12-28, so the compile check in CI (PLT-08) also needs a macOS machine. | A Mac, an iPhone and Apple Developer Program membership | S |
 | GAP-23 | On iOS, sending or receiving UDP multicast needs an entitlement from Apple; ordinary Bonjour with a declared service type does not [A1]. The simulator does not reproduce the permission behaviour [A1]. | Use the system Bonjour interface instead of a Go multicast library; declare the usage reason and service type | M |
 | GAP-24 | iOS suspends apps, so an iPhone cannot be relied on to accept connections. | iPhone connects outwards when opened | S |
 | GAP-25 | AutoFill on iOS is a separate native extension and cannot be a Wails window. Its memory is limited; Bitwarden users reported failures with Argon2id near 64 MB [B1]. The often quoted 120 MB limit was not found in Apple documentation. | Swift extension that reads a shared container and unlocks through the Keychain without running Argon2id | L |

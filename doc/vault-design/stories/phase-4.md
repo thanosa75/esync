@@ -263,6 +263,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-13, SEC-V05, SEC-V14, SEC-V16. Screens: 1.1, 1.2, 1.3. Gaps: GAP-53
+- Design: 1.1 Welcome; 1.2 Name your first group; 1.3 Create master password. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-069, KR-072, KR-073, KR-070, KR-042
 - Owner action needed: none
 - Assumes: Q-02, Q-31, Q-32
@@ -286,6 +287,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-01, SEC-V10. Screens: 2.1, 2.4, 2.7. Gaps: none
+- Design: 2.1 Password list; 2.4 New password with code setup; 2.7 No passwords yet. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-076, KR-075
 - Owner action needed: none
 - Assumes: Q-11
@@ -309,6 +311,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V05, SEC-V08, SEC-V15. Screens: 1.12. Gaps: none
+- Design: 1.12 Locked. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-077
 - Owner action needed: none
 - Assumes: Q-10
@@ -379,6 +382,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V06, NET-09. Screens: 1.6. Gaps: none
+- Design: 1.6 Join: scan or paste code. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-076, KR-047
 - Owner action needed: none
 - Assumes: Q-07, Q-08
@@ -448,6 +452,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V06, NET-10. Screens: 3.2, 3.3. Gaps: GAP-35
+- Design: 3.2 Add: who is it for; 3.3 Add: joining code. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-078, KR-082, KR-083, KR-037
 - Owner action needed: none
 - Assumes: Q-07, Q-08
@@ -472,6 +477,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V06, SEC-V16, SEC-V17. Screens: 1.7, 1.10, 3.4, 3.6. Gaps: none
+- Design: 1.7 Join: compare numbers; 1.10 Join: stopped; 3.4 Add: compare numbers; 3.6 Add: stopped. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-084, KR-081
 - Owner action needed: none
 - Assumes: Q-07, Q-41
@@ -496,6 +502,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SYN-01, SYN-10, SEC-V05, SEC-V07, VLT-13. Screens: 1.8, 1.9, 3.5. Gaps: GAP-53
+- Design: 1.8 Join: create master password; 1.9 Join: receiving passwords; 3.5 Add: done. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-085, KR-079, KR-080
 - Owner action needed: none
 - Assumes: Q-03, Q-31
@@ -520,6 +527,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V10, SEC-V11, VLT-01. Screens: 2.2. Gaps: none
+- Design: 2.2 Entry with one-time code. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-077, KR-082, KR-083
 - Owner action needed: none
 - Assumes: Q-08, Q-31
@@ -543,6 +551,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-01, SEC-V10. Screens: 2.4, 2.5. Gaps: none
+- Design: 2.4 New password with code setup; 2.5 Edit password. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-077
 - Owner action needed: none
 - Assumes: Q-06
@@ -567,6 +576,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-02. Screens: 2.4, 2.5. Gaps: none
+- Design: 2.4 New password with code setup; 2.5 Edit password. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-077
 - Owner action needed: none
 - Assumes: Q-08, Q-31
@@ -589,6 +599,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-01. Screens: 2.1, 2.8. Gaps: none
+- Design: 2.1 Password list; 2.8 No search results. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-077
 - Owner action needed: none
 - Assumes: Q-31
@@ -613,6 +624,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-01, SYN-03. Screens: 2.9, 2.11. Gaps: none
+- Design: 2.9 Delete password; 2.11 Recently deleted. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-088
 - Owner action needed: none
 - Assumes: Q-08, Q-31
@@ -636,6 +648,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-07, SEC-V10. Screens: 2.10. Gaps: none
+- Design: 2.10 Previous passwords. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-088
 - Owner action needed: none
 - Assumes: Q-06
@@ -682,6 +695,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-10, VLT-12, SEC-V10. Screens: 2.4, 2.5. Gaps: GAP-43, GAP-44
+- Design: 2.4 New password with code setup; 2.5 Edit password. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-093, KR-088
 - Owner action needed: none
 - Assumes: none
@@ -705,6 +719,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-10, VLT-11, SEC-V10, SEC-V11. Screens: 2.1, 2.2, 2.3. Gaps: none
+- Design: 2.1 Password list; 2.2 Entry with one-time code; 2.3 After Copy Password: Copy Code. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-094, KR-087
 - Owner action needed: none
 - Assumes: none
@@ -753,6 +768,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SYN-03, SYN-14. Screens: 2.6. Gaps: none
+- Design: 2.6 Two versions. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-096, KR-077
 - Owner action needed: none
 - Assumes: Q-06
@@ -777,6 +793,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-03, VLT-05, SYN-07. Screens: 3.1, 5.10. Gaps: none
+- Design: 3.1 People, devices and vaults; 5.10 People in a group someone else manages. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-086
 - Owner action needed: none
 - Assumes: Q-04, Q-06, Q-34
@@ -800,6 +817,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-03, VLT-05, SEC-V16, SEC-V18. Screens: 3.10. Gaps: none
+- Design: 3.10 New shared vault. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-098
 - Owner action needed: none
 - Assumes: Q-06, Q-34
@@ -823,6 +841,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-03, VLT-05, SEC-V16, NET-09. Screens: 3.2, 3.3, 3.4, 3.5. Gaps: none
+- Design: 3.2 Add: who is it for; 3.3 Add: joining code; 3.4 Add: compare numbers; 3.5 Add: done. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-099
 - Owner action needed: none
 - Assumes: Q-06, Q-07, Q-34
@@ -847,6 +866,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-05, SEC-V07, SEC-V16. Screens: 3.7, 3.11. Gaps: none
+- Design: 3.7 What a person can see; 3.11 Who can use a vault. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-100
 - Owner action needed: none
 - Assumes: Q-04, Q-06, Q-34
@@ -871,6 +891,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-03, VLT-05, SEC-V07, SEC-V16. Screens: 3.8, 3.7. Gaps: GAP-31, GAP-51
+- Design: 3.8 Remove device; 3.7 What a person can see. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-100, KR-059
 - Owner action needed: none
 - Assumes: Q-04, Q-40
@@ -895,6 +916,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-06. Screens: 3.9. Gaps: GAP-51
+- Design: 3.9 Passwords to change. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-102, KR-093
 - Owner action needed: none
 - Assumes: none
@@ -919,6 +941,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-04. Screens: 5.11. Gaps: none
+- Design: 5.11 Move or copy, with warning. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-099, KR-088
 - Owner action needed: none
 - Assumes: Q-31
@@ -943,6 +966,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-13, SEC-V05, SEC-V18, NET-11. Screens: 5.1, 5.2, 5.3. Gaps: GAP-47, GAP-53
+- Design: 5.1 Add a group: new or join; 5.2 New group; 5.3 New group: create its master password. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-078
 - Owner action needed: none
 - Assumes: Q-31
@@ -966,6 +990,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-13, SEC-V06, SEC-V18, NET-11. Screens: 5.4, 1.8. Gaps: GAP-47
+- Design: 5.4 Join another group; 1.8 Join: create master password. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-105, KR-086
 - Owner action needed: none
 - Assumes: none
@@ -989,6 +1014,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-18, SEC-V05, SEC-V08, SYN-08. Screens: 1.12, 5.6, 5.7. Gaps: none
+- Design: 1.12 Locked; 5.6 One group open, one locked; 5.7 Unlock a locked group. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-105
 - Owner action needed: none
 - Assumes: Q-03
@@ -1012,6 +1038,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-14. Screens: 2.1, 5.5. Gaps: none
+- Design: 2.1 Password list; 5.5 Passwords of one group. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-105
 - Owner action needed: none
 - Assumes: none
@@ -1035,6 +1062,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-15. Screens: 5.11. Gaps: GAP-48
+- Design: 5.11 Move or copy, with warning. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-104, KR-108
 - Owner action needed: none
 - Assumes: none
@@ -1059,6 +1087,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V08, SEC-V11. Screens: 4.1. Gaps: none
+- Design: 4.1 Settings. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-078, KR-087
 - Owner action needed: none
 - Assumes: Q-08, Q-31
@@ -1083,6 +1112,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-09, VLT-17, SEC-V19. Screens: 1.4. Gaps: GAP-50
+- Design: 1.4 Print recovery kit. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-076
 - Owner action needed: none
 - Assumes: Q-02, Q-11, Q-32
@@ -1131,6 +1161,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-09, SEC-V19. Screens: 1.5. Gaps: GAP-50
+- Design: 1.5 Check recovery kit. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-111, KR-112
 - Owner action needed: none
 - Assumes: Q-11, Q-32, Q-35
@@ -1154,6 +1185,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-13, VLT-09. Screens: 5.8, 5.9. Gaps: GAP-50
+- Design: 5.8 Settings of a group you manage; 5.9 Settings of a group someone else manages. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-098, KR-105, KR-113
 - Owner action needed: none
 - Assumes: Q-32, Q-35
@@ -1178,6 +1210,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: NET-07, NET-11, NET-12, NET-13, NET-14. Screens: 5.8, 5.9, 1.6, 4.1. Gaps: GAP-49, GAP-36
+- Design: 5.8 Settings of a group you manage; 5.9 Settings of a group someone else manages; 1.6 Join: scan or paste code; 4.1 Settings. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-114
 - Owner action needed: none
 - Assumes: Q-20, Q-36
@@ -1202,6 +1235,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac
 - Covers: SEC-V05, VLT-18. Screens: 1.3, 1.12, 5.7, 5.8. Gaps: GAP-53
+- Design: 1.3 Create master password; 1.12 Locked; 5.7 Unlock a locked group; 5.8 Settings of a group you manage. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-107, KR-114, KR-003
 - Owner action needed: OA-4: only if KR-003 shows that a Developer ID signature is needed
 - Assumes: Q-37
@@ -1226,6 +1260,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Windows
 - Covers: SEC-V05, VLT-18. Screens: 1.3, 1.12, 5.7, 5.8. Gaps: GAP-53
+- Design: 1.3 Create master password; 1.12 Locked; 5.7 Unlock a locked group; 5.8 Settings of a group you manage. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-107, KR-114, KR-003
 - Owner action needed: none
 - Assumes: Q-13
@@ -1250,6 +1285,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V05. Screens: 4.2. Gaps: GAP-53
+- Design: 4.2 Change the master password of a group. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-116, KR-117
 - Owner action needed: none
 - Assumes: Q-09, Q-10, Q-31
@@ -1274,6 +1310,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-08, VLT-17. Screens: 4.4. Gaps: none
+- Design: 4.4 Backup. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-113, KR-110
 - Owner action needed: none
 - Assumes: Q-11, Q-33
@@ -1297,6 +1334,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-08, VLT-09, VLT-17. Screens: 4.5. Gaps: none
+- Design: 4.5 Restore a backup. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-119
 - Owner action needed: none
 - Assumes: Q-11, Q-33
@@ -1321,6 +1359,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-09, SEC-V07, SEC-V16, SEC-V19. Screens: 1.11. Gaps: GAP-41
+- Design: 1.11 Use the recovery kit. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-120, KR-102
 - Owner action needed: none
 - Assumes: Q-02, Q-11, Q-33, Q-34
@@ -1345,6 +1384,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-19, VLT-17, SEC-V18. Screens: 1.4, 1.5, 4.4, 4.5, 5.9. Gaps: GAP-54
+- Design: 1.4 Print recovery kit; 1.5 Check recovery kit; 4.4 Backup; 4.5 Restore a backup; 5.9 Settings of a group someone else manages. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-120, KR-114
 - Owner action needed: none
 - Assumes: Q-11, Q-16, Q-32
@@ -1368,6 +1408,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V16, SEC-V19, VLT-13. Screens: 4.6. Gaps: none
+- Design: 4.6 Move group management. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-113, KR-040
 - Owner action needed: none
 - Assumes: Q-06, Q-33, Q-34, Q-39
@@ -1392,6 +1433,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-08, VLT-10. Screens: 4.3, 2.7. Gaps: none
+- Design: 4.3 Import passwords; 2.7 No passwords yet. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-094, KR-110
 - Owner action needed: none
 - Assumes: Q-11, Q-12
@@ -1416,6 +1458,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: SYN-02, SYN-06, SYN-07, SYN-13, NET-05. Screens: 4.7. Gaps: GAP-45
+- Design: 4.7 Sync status and clock warning. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-093, KR-098, KR-033, KR-056
 - Owner action needed: none
 - Assumes: none
@@ -1440,6 +1483,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac, Windows
 - Covers: VLT-16, VLT-03, SEC-V16. Screens: 5.12, 5.13. Gaps: GAP-51
+- Design: 5.12 Leave a group; 5.13 Removed from a group. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-114, KR-106, KR-102
 - Owner action needed: none
 - Assumes: Q-38
@@ -1464,12 +1508,13 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: user
 - Phase: 4. Systems: Mac
 - Covers: PLT-06, VLT-10. Screens: 2.1, 2.2. Gaps: none
+- Design: 2.1 Password list; 2.2 Entry with one-time code. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-095, KR-107, KR-089, KR-090
 - Owner action needed: none
 - Assumes: Q-31
 
 **Accepted when**
-1. Given the app on a Mac, when the user opens the File, Edit, View and Window menus, then they hold the commands shown in the Mac design (the canvas linked in SCREENS.md), and each does the same as the matching button in the window.
+1. Given the app on a Mac, when the user opens the File, Edit, View and Window menus, then they hold the commands shown in the approved Mac design (VD-42), and each does the same as the matching button in the window.
 2. Given a selected entry, when the user presses Option-Command-C, Shift-Command-C or Shift-Command-U, then its code, its password or its user name, in that order, is copied.
 3. Given open groups, when the user presses Command-N, Command-F or Command-L, then the form for a new password opens, the search gets the input, or all groups lock.
 4. Given a command that does not apply, such as copying a code of an entry without a code setup, when the user opens the menu or presses the shortcut, then the command is dimmed and nothing happens.
@@ -1487,6 +1532,7 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: technical
 - Phase: 4. Systems: Mac, Windows
 - Covers: SEC-V09. Screens: 4.1. Gaps: GAP-17
+- Design: 4.1 Settings. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-095, KR-113, KR-086
 - Owner action needed: none
 - Assumes: none
@@ -1557,12 +1603,13 @@ Stories KR-065 to KR-131. The form, the assumptions (Q numbers) and the owner ac
 - Kind: technical
 - Phase: 4. Systems: Mac, Windows
 - Covers: PLT-01, PLT-06, PLT-07, SEC-V12. Screens: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13. Gaps: none
+- Design: 1.1 Welcome; 1.2 Name your first group; 1.3 Create master password; 1.4 Print recovery kit; 1.5 Check recovery kit; 1.6 Join: scan or paste code; 1.7 Join: compare numbers; 1.8 Join: create master password; 1.9 Join: receiving passwords; 1.10 Join: stopped; 1.11 Use the recovery kit; 1.12 Locked; 2.1 Password list; 2.2 Entry with one-time code; 2.3 After Copy Password: Copy Code; 2.4 New password with code setup; 2.5 Edit password; 2.6 Two versions; 2.7 No passwords yet; 2.8 No search results; 2.9 Delete password; 2.10 Previous passwords; 2.11 Recently deleted; 3.1 People, devices and vaults; 3.2 Add: who is it for; 3.3 Add: joining code; 3.4 Add: compare numbers; 3.5 Add: done; 3.6 Add: stopped; 3.7 What a person can see; 3.8 Remove device; 3.9 Passwords to change; 3.10 New shared vault; 3.11 Who can use a vault; 4.1 Settings; 4.2 Change the master password of a group; 4.3 Import passwords; 4.4 Backup; 4.5 Restore a backup; 4.6 Move group management; 4.7 Sync status and clock warning; 5.1 Add a group: new or join; 5.2 New group; 5.3 New group: create its master password; 5.4 Join another group; 5.5 Passwords of one group; 5.6 One group open, one locked; 5.7 Unlock a locked group; 5.8 Settings of a group you manage; 5.9 Settings of a group someone else manages; 5.10 People in a group someone else manages; 5.11 Move or copy, with warning; 5.12 Leave a group; 5.13 Removed from a group. Drawn on the [approved canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea)
 - Depends on: KR-066, KR-067, KR-068, KR-091, KR-092, KR-121, KR-122, KR-123, KR-124, KR-118, KR-127, KR-128, KR-115, KR-126, KR-097, KR-103, KR-101, KR-109
 - Owner action needed: OA-2: Windows arm64 device or virtual machine, and a Mac or virtual machine with macOS 13
 - Assumes: Q-13, Q-14, Q-19
 
 **Accepted when**
-1. Given the finished app, when each of the 54 screens of SCREENS.md is reached on Apple Silicon macOS and on Windows amd64 and compared with its design, then SCREENS.md says Built only for a screen checked on that system.
+1. Given the finished app, when each of the 54 screens of SCREENS.md is reached on Apple Silicon macOS and on Windows amd64 and compared with the approved design (VD-42), then SCREENS.md says Built only for a screen checked on that system.
 2. Given screenshots on macOS 13 and 26, when they are compared, then the content drawn by the app has the same positions and sizes.
 3. Given Windows on arm64, when the app is started, then it starts, creates a group, joins a group and syncs.
 4. Given each screen, when a tester uses the keyboard only, VoiceOver and Narrator, then the screen can be completed and every control has a name that is read out.

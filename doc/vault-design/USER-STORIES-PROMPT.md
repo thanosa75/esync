@@ -1,6 +1,6 @@
 # Prompt: write the user stories for Krypton
 
-Status: ready to use, 2026-12-28. Start an agent in the root of this repository and give it the text below the line, or tell it to
+Status: carried out on 2026-12-28, with the result in [stories/README.md](stories/README.md). Kept for later changes to the stories. Start an agent in the root of this repository and give it the text below the line, or tell it to
 "follow `doc/vault-design/USER-STORIES-PROMPT.md`". The agent writes stories only. It writes no application code.
 
 ---
@@ -24,7 +24,7 @@ The Mac and Windows apps are built and released first. The iPhone and iPad apps 
 7. For phase 1: `internal/sender/run.go`, `internal/receiver/run.go`, `internal/obs/`, `cli.go`, `.github/workflows/build.yml`, and the parts
    of `doc/ARCHITECTURE.md` that they refer to. Check the file references in `GAPS.md` against the current code.
 
-The screen designs are on a private canvas linked from `SCREENS.md`. If you cannot open it, use the screen names and the walkthrough, and say so in your report.
+The approved screen design (VD-42) is the private canvas [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea). If you cannot open it, use the screen names and the walkthrough, and say so in your report.
 
 ## What to write
 

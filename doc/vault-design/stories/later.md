@@ -22,7 +22,7 @@ On iPhone and iPad the camera reads joining codes, recovery kits and the QR code
 
 ### The 54 screens on iPhone and iPad
 
-All 54 screens are built for iPhone and iPad and checked by touch and with VoiceOver. Backup and recovery kit use the share sheet, because save dialogs return an error on iOS. (PLT-01, PLT-06, GAP-21, GAP-27)
+All 54 screens are built for iPhone and iPad and checked by touch and with VoiceOver. Backup and recovery kit use the share sheet, because save dialogs return an error on iOS. The approved design (VD-42) has all 54 screens for iPhone and iPad on the [canvas](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea); its Checklist page lists them. (PLT-01, PLT-06, GAP-21, GAP-27)
 
 ### Decision on the cleanup of old history
 

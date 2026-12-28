@@ -1,13 +1,13 @@
 # Decisions
 
-Status: **no question is left open for planning**, 2026-12-28. Section 0 holds the owner's decisions. Sections 1 and 3 hold working
+Status: **no question blocks the start of work**, 2026-12-28. The user stories rest on assumptions that the owner has not confirmed (section 6). Section 0 holds the owner's decisions. Sections 1 and 3 hold working
 defaults, adopted on 2026-12-28 because the owner asked for the gaps to be closed. The owner has not confirmed each one and can change any of them by number.
 Section 2 lists what only the owner can do.
 In all documents, "v1" means the first release (Mac and Windows) and the second release (iPhone and iPad) together.
 
 ## 0. Settled by the owner
 
-VD-16, VD-35 to VD-37, VD-39 and VD-40 were settled on 2026-12-28, as were VD-02 and VD-25. VD-31 to VD-34 were settled on 2026-12-27, the others on 2026-12-23.
+VD-16, VD-35 to VD-37, VD-39, VD-40 and VD-42 were settled on 2026-12-28, as were VD-02 and VD-25. VD-31 to VD-34 were settled on 2026-12-27, the others on 2026-12-23.
 
 | ID | Decision |
 |---|---|
@@ -29,6 +29,7 @@ VD-16, VD-35 to VD-37, VD-39 and VD-40 were settled on 2026-12-28, as were VD-02
 | VD-40 | The Mac and Windows apps are built and released first. The iPhone and iPad apps come later. Consequence: until then, only people with a Mac or a PC can take part, and problems with iOS are found late. |
 | VD-02 | The licence is BSD-3-Clause. It has no explicit patent grant. The module path is `github.com/thanosa75/esync`, a working default that the owner has not confirmed. |
 | VD-25 | The relays are chosen from Tailscale's public list, <https://controlplane.tailscale.com/derpmap/default>. The project runs no relay. Consequence: sync between networks depends on a service that gives this project no guarantee, and permission is still to be obtained (GAP-36). |
+| VD-42 | The canvas [Krypton app designs](https://claude.ai/artifact/P2TSqFk4GARYvpNumXEBKh#page-decea906bdea) is the approved screen design. The apps are built and checked against it. Its Checklist page lists all 54 screens, and [SCREENS.md](SCREENS.md) has the same list with the requirements. Where it differs from a written rule, see Q-31 in section 6. |
 
 ## 1. Main working defaults
 
@@ -47,10 +48,10 @@ These do not prevent user stories from being written. Each is needed before the 
 | No. | Action | Needed before |
 |---|---|---|
 | 1 | Ask Tailscale for written permission to use the relays in its default list for Krypton (GAP-36). If it is refused, name another list | First release, phase 5. Best asked before phase 2 |
-| 2 | Provide an Apple Silicon Mac and a Windows PC for tests. Tests on Windows arm64 need such a device or a virtual machine | Phase 0 |
+| 2 | Provide an Apple Silicon Mac and a Windows PC for tests. Tests on Windows arm64 need such a device or a virtual machine. The layout check needs macOS 13 and macOS 26, each on a machine or in a virtual machine, because GitHub offers no hosted macOS 13 machine | Phase 0 |
 | 3 | Have the name Krypton checked for trademarks, app stores and domains (GAP-52) | Identifiers are registered, at the latest in phase 5 |
-| 4 | Join the Apple Developer Program and obtain a Windows code signing certificate (GAP-19) | Phase 5 |
-| 5 | Appoint an independent security reviewer (GAP-20) | Phase 5 |
+| 4 | Join the Apple Developer Program and obtain a Windows code signing certificate (GAP-19). Its key must be held in hardware or by a cloud signing service | Phase 5. The Apple membership is needed before phase 4 if phase 0 finds that Touch ID or the Mac key store requires it (Q-37) |
+| 5 | Appoint an independent security reviewer (GAP-20). The specifications of `peer` and `replica` also need a reviewer other than their author | Phase 5. Specifications: phases 2 and 3 |
 | 6 | Provide an iPhone and an iPad (GAP-22) | Phase 6 |
 
 ## 3. Other working defaults
@@ -87,6 +88,23 @@ Accepting this plan changes these statements in `doc/ARCHITECTURE.md`, `doc/INIT
 
 ## 5. Next steps
 
-1. Write the user stories with [USER-STORIES-PROMPT.md](USER-STORIES-PROMPT.md).
+1. Confirm or change the assumptions in section 6. The user stories are written ([stories/README.md](stories/README.md)).
 2. Run phase 0 and add its results here.
 3. Write the detailed `peer` and `replica` specifications (message formats, key schedule, test vectors) for review before coding them.
+
+## 6. Assumptions that wait for the owner
+
+The stories use 41 assumptions, Q-01 to Q-41. All of them are in [stories/README.md](stories/README.md), section 5, with the stories that depend on each one.
+None is an owner decision. The table lists those that add a rule to the design or concern a contradiction in the documents.
+
+| No. | Question | Assumption used in the stories | Best decided before |
+|---|---|---|---|
+| Q-24 | How does a device that was offline receive new keys after a removal? | The old group key and relay address stay in use until all remaining devices have confirmed the new key. A session under the old key carries only the member list and wrapped keys | Specification in phase 2 |
+| Q-26 | What if the same recovery kit is used on two devices at the same time? | The change with the lower SHA-256 hash wins, and the other device is told | Specification in phase 2 |
+| Q-27 | Which records of a removed device remain valid? | Those up to the last record number named in the signed removal | Specification in phase 2 |
+| Q-30 | How does a locked device receive new keys? | Each device has two receiving key pairs. One works while the group is locked and receives only the new session part | Specification in phase 2 |
+| Q-40 | Who replaces the key of a personal vault after a device of that person is removed? | Another device of the same person. Without one, the key is not replaced | Specification in phase 2 |
+| Q-41 | Who confirms the six-digit number when a member adds a further device? SEC-V17 names the administrator | The member, on the device that shows the code | Specification in phase 2 |
+| Q-34 | Is there one administering device for each group or for each shared vault? VD-07 and earlier text of GAP-14 say "shared vault" | One for each group | Specification in phase 2 |
+| Q-39 | After management has moved, may the group kit open older backups that hold the personal vault of the former administrator? VLT-19 says no | Yes, because files saved earlier cannot be changed. The app says so before the move | Phase 4 |
+| Q-31 | Are deleted entries removed after 30 days? The approved design says so on screens 2.9 and 2.11. VD-18 deletes nothing in the first release | They are kept until restored, and the texts of the two screens change. Other values that only the design gives are used as drawn | Phase 4 |
