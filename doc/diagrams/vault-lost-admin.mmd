@@ -5,12 +5,12 @@ sequenceDiagram
   participant X as Lost device
   A->>D: Enter the recovery kit
   A->>D: Choose a master password for the group
-  D->>D: Recover the group signing key
-  D->>D: Sign itself as administering device
-  D->>D: Sign the removal of the lost device
-  D->>D: Create new group and vault keys and a new signing key pair
+  O->>D: Send the latest member list
+  A->>D: Check the list and remove the lost device
+  D->>D: Create new group, vault, signing and recovery keys
+  D->>D: Sign the change with the recovery key from the kit
   D->>O: Send the changes and new keys, encrypted for each device
-  O->>O: Check them against the known group public key
+  O->>O: Check them against the known recovery public key
   O-->>D: Confirm
   X->>O: Try to connect
   O--xX: Refuse

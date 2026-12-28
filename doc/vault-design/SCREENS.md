@@ -5,6 +5,7 @@ They are on the design canvas [Krypton app designs](https://claude.ai/artifact/P
 The same canvas has a Press kit page with the logos, app icons, colours, rules for using the logo and a short description of the app.
 The logos are also stored there as SVG files, in `project/logos/`.
 The Colour options page compares six palettes. Option C was chosen (VD-39) and is applied to all screens.
+The Mac and Windows columns belong to the first release, iPhone and iPad to the second (VD-40).
 
 "Drawn" means that a design exists. A screen counts as built only when it runs in the app and has been checked on that system.
 
@@ -15,8 +16,8 @@ The Colour options page compares six palettes. Option C was chosen (VD-39) and i
 | 1.1 | Welcome | VLT-03 | Drawn | Drawn | Drawn | Drawn |
 | 1.2 | Name your first group | VLT-13 | Drawn | Drawn | Drawn | Drawn |
 | 1.3 | Create master password | SEC-V05 | Drawn | Drawn | Drawn | Drawn |
-| 1.4 | Print recovery kit | VLT-09 | Drawn | Drawn | Drawn | Drawn |
-| 1.5 | Check recovery kit | VLT-09 | Drawn | Drawn | Drawn | Drawn |
+| 1.4 | Print recovery kit | VLT-09, VLT-19 | Drawn | Drawn | Drawn | Drawn |
+| 1.5 | Check recovery kit | VLT-09, SEC-V19 | Drawn | Drawn | Drawn | Drawn |
 | 1.6 | Join: scan or paste code | SEC-V06, NET-09 | Drawn | Drawn | Drawn | Drawn |
 | 1.7 | Join: compare numbers | SEC-V17 | Drawn | Drawn | Drawn | Drawn |
 | 1.8 | Join: create master password | SEC-V05, VLT-13 | Drawn | Drawn | Drawn | Drawn |
@@ -64,7 +65,7 @@ The Colour options page compares six palettes. Option C was chosen (VD-39) and i
 | 4.1 | Settings | SEC-V08, SEC-V11, NET-07 | Drawn | Drawn | Drawn | Drawn |
 | 4.2 | Change the master password of a group | SEC-V05 | Drawn | Drawn | Drawn | Drawn |
 | 4.3 | Import passwords | VLT-08 | Drawn | Drawn | Drawn | Drawn |
-| 4.4 | Backup | VLT-08 | Drawn | Drawn | Drawn | Drawn |
+| 4.4 | Backup | VLT-08, VLT-17, VLT-19 | Drawn | Drawn | Drawn | Drawn |
 | 4.5 | Restore a backup | VLT-08 | Drawn | Drawn | Drawn | Drawn |
 | 4.6 | Move group management | VD-07 | Drawn | Drawn | Drawn | Drawn |
 | 4.7 | Sync status and clock warning | SYN-02, SYN-07, SYN-13 | Drawn | Drawn | Drawn | Drawn |

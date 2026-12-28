@@ -39,6 +39,7 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | VLT-16 | After a member leaves a group or is removed from it, the app MUST delete that group's data from the member's devices when they learn of it. Other groups on the device MUST NOT be affected. | P |
 | VLT-17 | Each group MUST have its own encrypted backup file, opened with the recovery kit of that group. | S |
 | VLT-18 | Each group MUST open and lock on its own. Entries of a locked group MUST NOT be listed or searched, and the app MUST show that the group is locked. The app MUST be able to lock all groups in one action. | D |
+| VLT-19 | A member who does not administer a group MUST be able to back up their personal vault and open the backup with a recovery kit of their own. The recovery kit of the group MUST NOT open the personal vaults of other members. | D |
 
 ## 3. Sync
 
@@ -94,9 +95,10 @@ These apply to the new packages and the vault. The `esync` CLI keeps its own spe
 | SEC-V13 | An independent security review MUST precede use with real passwords. | P |
 | SEC-V14 | Each device MUST hold its own key pairs and the shared 256-bit group key. Sessions and entry decryption MUST require both. | S |
 | SEC-V15 | The group key MUST NOT appear in a code or on screen. The part used for sessions and the part used for entries MUST be derived separately, and the second MUST be unavailable while the group is locked. | D |
-| SEC-V16 | Adding a person, removing a person or device, and appointing an administering device MUST be signed with the group signing key. Its private part MUST exist only on the administering device and in the recovery kit. | S |
+| SEC-V16 | Adding a person, removing a person or device, and handing over administration MUST be signed with the group signing key. Its private part MUST exist only on the administering device. | S |
 | SEC-V17 | When a device joins through the relay, both devices MUST show a matching number derived from both device keys, and the administrator MUST confirm it before approval. | D |
 | SEC-V18 | Groups MUST NOT share device key pairs, group keys, group signing keys, vault keys or recovery kits. A session MUST carry records of one group only. | D |
+| SEC-V19 | The recovery key MUST exist only in the printed recovery kit once the kit has been checked. A change signed with it MUST prevail over every change signed with a group signing key that it replaces. | D |
 
 Metadata remains visible to anyone holding a device's store: device identifiers, vault identifiers, record
 counts, sizes and causal order. The store must not contain entry titles or URLs in clear text.
@@ -105,13 +107,14 @@ counts, sizes and causal order. The store must not contain entry titles or URLs 
 
 | ID | Requirement | Origin |
 |---|---|---|
-| PLT-01 | v1 MUST run on iOS and iPadOS, macOS on Apple Silicon, and Windows on amd64 and arm64. | S |
+| PLT-01 | The first release MUST run on macOS on Apple Silicon and on Windows on amd64 and arm64. The second release MUST add iOS and iPadOS. | S |
 | PLT-02 | The interface MUST use Wails v3 on macOS and Windows. | S |
-| PLT-03 | iOS MUST use Wails v3 if the phase 0 trial passes; otherwise a native shell over the same Go core. | D |
+| PLT-03 | iOS MUST use Wails v3 if the trial at the start of phase 6 passes; otherwise a native shell over the same Go core. | D |
 | PLT-04 | The vault core MUST build and be tested without Wails. | P |
 | PLT-05 | Published builds MUST be signed: Apple signing and notarisation for macOS, Apple distribution for iOS, code signing for Windows. | D |
 | PLT-06 | The layout MUST work on a phone screen and by touch, keyboard and screen reader. | P |
 | PLT-07 | The Mac layout MUST be the same on every supported macOS version, from macOS 13 (the minimum for Go 1.27 [G1]). | S |
+| PLT-08 | The vault core MUST compile for iOS in CI from phase 4 onwards, before an iOS app exists. | D |
 
 Proposed capacity target: 5,000 entries and 25 devices per shared vault. The stated range is 6 to 20 devices (3 to 10 mobile
 and 3 to 10 desktop). Each key change produces one 1,168-byte wrapped key per device, or 29,200 bytes for 25 devices. If every entry had 10 versions, signatures alone
@@ -119,7 +122,7 @@ would need about 165 MB (50,000 × 3,309 bytes), so compaction or batch signing 
 
 References [R1] and [G1] are listed in [README.md](README.md), section 8. The screens that meet these requirements are listed in [SCREENS.md](SCREENS.md).
 
-## 6. Outside v1
+## 6. Outside both releases
 
 Linux, Android and Intel Mac apps; browser extensions; attachments; passkeys; web access; accounts or a hosted service;
 sharing a single entry outside a shared vault; storing records on the relay.

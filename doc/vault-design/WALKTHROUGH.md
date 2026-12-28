@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** This describes the proposed design. None of it is implemented. |
-| Version | 0.11, 2026-12-28 |
+| Version | 0.12, 2026-12-28 |
 | Audience | Project owner |
 | Companions | [README.md](README.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
 
@@ -36,8 +36,10 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 - **Device key pairs.** Each device creates its own. The private halves never leave the device.
 - **Group key.** One random 256-bit secret held by every device of the group. It is a shared secret and has no public half.
 - **Vault key.** One for each vault, held only by the devices of that vault's members.
-- **Group signing key pair.** It authorises adding and removing people. The private half exists only on the administering device and
-  in the recovery kit. Every device knows the public half.
+- **Group signing key pair.** It authorises adding and removing people. The private half exists only on the administering device.
+  Every device knows the public half.
+- **Recovery key.** It exists only in the printed recovery kit. It can appoint a new administering device and open the group's backup file.
+  Every device knows its public half.
 
 ## 2. New group
 
@@ -47,10 +49,10 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 
 1. The administrator names the group and chooses a master password for it on the first device. The password opens this group on this
    device only and is never sent.
-2. The app creates the device's key pairs, the group key, the group signing key pair and a key for each vault.
+2. The app creates the device's key pairs, the group key, the group signing key pair, the recovery key and a key for each vault.
 3. The secrets are encrypted under this master password. The identity key goes into the operating system's key store, so the
    device can sync while the vault is locked.
-4. The app prints the recovery kit. Whoever holds the kit can take over administration, so it must be stored securely.
+4. The app prints the recovery kit. The user types it back as a check, and the app then erases the recovery key from the device. Whoever holds the kit can take over administration, so it must be stored securely.
 
 ## 3. New member
 
@@ -135,9 +137,19 @@ A device that has not synced since the removal still accepts the removed devices
 
 *Figure 9. The recovery kit restores administration and allows the lost device to be removed.*
 
-The user chooses a master password for the group on the replacement device. The lost device still holds the private group signing key, protected
-by the master password of the group on that device. A person who unlocks it could sign changes that
-compete with those of the replacement. The rule that makes the recovery kit prevail is not yet designed (GAP-41).
+1. On another device, the user enters the recovery kit and chooses a master password for the group.
+2. The device fetches the latest member list from a remaining device, or opens the backup file with the kit.
+3. The user checks the list and removes the lost device and any device they do not recognise.
+4. The device creates a new group signing key pair, a new recovery key, a new group key and new vault keys. It signs the change with the recovery key from the kit.
+5. The remaining devices accept the change and refuse the lost device. The app prints a new kit, and the old one no longer works.
+
+**Why the lost device cannot compete.** It still holds the old group signing key, and somebody who unlocks it could sign changes. Every
+member list therefore carries a recovery number, which only the recovery key can raise. A device always prefers the list with the higher
+recovery number. It ignores later changes signed with the old group signing key, including devices admitted by them. A device that has not yet
+received the recovery change still accepts the lost device, as with any removal. The external review must examine this rule (VD-41).
+
+**Handing over management while the device is still available.** The administering device signs the new one's group signing key. The recovery
+kit stays valid and must be handed over with the role. The new administrator can replace it by entering the old one.
 
 ## 10. Several groups in one app
 

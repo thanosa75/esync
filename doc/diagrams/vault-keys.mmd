@@ -8,8 +8,11 @@ flowchart LR
     F["Group key: all devices of the group"]
     V["Vault key: devices of vault members"]
   end
-  subgraph Admin["Administering device and recovery kit"]
+  subgraph Admin["Administering device only"]
     R["Group signing key: private half"]
+  end
+  subgraph Paper["Printed recovery kit only"]
+    P["Recovery key: private half"]
   end
   T -->|"proves the device"| Session["Session between devices"]
   F -->|"proves the group"| Session
@@ -18,3 +21,4 @@ flowchart LR
   F -->|"derives entry key"| Entry
   S -->|"signs"| Entry
   R -->|"signs"| List["Member list"]
+  P -->|"signs, and outranks the group signing key"| List

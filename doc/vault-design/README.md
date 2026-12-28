@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Status | **Draft for owner review.** Nothing described as proposed is implemented. |
-| Version | 0.11, 2026-12-28. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared group key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: group setup and group signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams. 0.8: Wails v3.2.0. 0.9: one-time codes, chosen design and screen checklist. 0.10: several separate groups, such as Home and Office; "family" becomes "group". 0.11: app name Krypton, one master password for each group |
+| Version | 0.12, 2026-12-28. 0.2: multi-way sync across 6 to 20 devices. 0.3: shared group key, existing pairing code for joining, timestamps. 0.4: connections between different networks. 0.5: group setup and group signing key. 0.6: joining from any network. 0.7: walkthrough and rendered diagrams. 0.8: Wails v3.2.0. 0.9: one-time codes, chosen design and screen checklist. 0.10: several separate groups, such as Home and Office; "family" becomes "group". 0.11: app name Krypton, one master password for each group. 0.12: Mac and Windows first, iPhone and iPad later; a rule for every gap |
 | Audience | Project owner |
 | Base | `main` at `d7d144c`; Go 1.27.1; Wails v3.2.0 |
-| Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [SCREENS.md](SCREENS.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) |
+| Companions | [WALKTHROUGH.md](WALKTHROUGH.md) · [SCREENS.md](SCREENS.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [GAPS.md](GAPS.md) · [DECISIONS.md](DECISIONS.md) · [USER-STORIES-PROMPT.md](USER-STORIES-PROMPT.md) |
 
 ## 1. Summary
 
@@ -21,18 +21,19 @@ of them:
 - `transfer`: the existing engine behind a library API. The `esync` command becomes a thin program that uses it.
 - `peer`: device identity, pairing and post-quantum encrypted sessions. New.
 - `replica`: multi-way sync of opaque signed records among any number of enrolled devices. New.
-- `apps/vault`: the password manager, named Krypton (VD-16), for iOS, macOS (Apple Silicon) and Windows (amd64, arm64),
+- `apps/vault`: the password manager, named Krypton (VD-16), for macOS (Apple Silicon) and Windows (amd64, arm64) first, then iPhone and iPad,
   using `peer` and `replica`.
 
 Post-quantum protection is available from the Go 1.27 standard library, so no custom cryptographic
 primitive is needed. A trial on 2026-12-23 confirmed this (section 5).
 
-The largest risk is iOS. Wails has supported iOS only since v3.2.0, released on 2026-12-23 [W1], and
-this project has not yet tested it. The plan tests iOS on a real iPhone before any user interface is
-built, and keeps the vault logic independent of Wails so that a native iOS shell remains possible.
+The Mac and Windows apps come first, and the iPhone and iPad apps follow (VD-40). Wails has supported iOS only since v3.2.0, released on
+2026-12-23 [W1], and this project has not yet tested it. That test now takes place at the start of phase 6, so a problem with iOS
+would be found late. The plan limits the effect by keeping the vault logic independent of Wails, so that a native iOS shell remains possible,
+and by compiling that logic for iOS from phase 4 onwards.
 
-**Requested from the reviewer:** answers to the six open decisions marked *blocking* in
-[DECISIONS.md](DECISIONS.md). Each has a recommended default.
+**Requested from the owner:** the actions in [DECISIONS.md](DECISIONS.md), section 2. Every gap in [GAPS.md](GAPS.md) has a rule and a
+phase. None of the code exists yet.
 
 ## 2. How the request was interpreted
 
@@ -42,7 +43,7 @@ built, and keeps the vault logic independent of Wails so that a native iOS shell
 | "link and sync entries between same apps, like a shared vault between a family" | Entries are placed in a shared vault with several members. An entry belongs to exactly one vault. Linking one entry to one person is outside v1 (VD-05). |
 | "I need a home and an office vault" | One app holds several separate **groups**, for example Home and Office. Each group has its own people, devices, vaults and keys (VD-34). |
 | "Post Quantum Encryption secured" | Hybrid X25519 + ML-KEM-768 for every key exchange and key wrap, ML-DSA-65 for signatures, and 256-bit symmetric keys for stored data. |
-| "iOS, Mac Desktop (Apple Silicon) and Windows (intel and/or arm64)" | All three are v1 targets. Linux, Android and Intel Macs are not. |
+| "iOS, Mac Desktop (Apple Silicon) and Windows (intel and/or arm64)" | macOS and Windows are the first release, iPhone and iPad the second (VD-40). Linux, Android and Intel Macs are not. |
 
 The expected group has 3 to 10 phones and tablets and 3 to 10 laptops and PCs, so 6 to 20 devices. Any of them may
 edit at any time, and they are rarely all online together. The design target is 25 devices per shared vault.
@@ -213,16 +214,18 @@ Table 4. Only key exchange and signatures need post-quantum replacements; 256-bi
 | Unlocking on a device | Argon2id over the master password of the group, wrapping random keys of that group only; Face ID, Touch ID or Windows Hello optional | `golang.org/x/crypto/argon2`, OS key store |
 | First pairing | The 128-bit secret in the single-use code authenticates both device keys, bound to the TLS session, and additionally encrypts the group key in transit | `internal/paircode`, TLS exporter |
 
-**Two kinds of key on every device, and one for administration.**
+**Two kinds of key on every device, one for administration and one for recovery.**
 
 - *Key pairs, unique to the device.* The private keys never leave it. They identify the device, so one device can be
   removed without affecting the others.
 - *Group key, shared by all devices.* A random 256-bit symmetric key. It protects entries even if the public-key
   algorithms are broken later, because it does not depend on them.
 
-- *Group signing key pair, for administration only.* An ML-DSA-65 pair. Every device knows the public key, which identifies the group.
-  The private key exists only on the administering device and in the recovery kit. It authorises people and removals, and lets
-  the recovery kit appoint a new administering device. Sharing it with all devices would let any stolen device admit others.
+- *Group signing key pair, for administration only.* An ML-DSA-65 pair. Every device knows the public key, which the group's first record names.
+  The private key exists only on the administering device. It authorises people and removals. Sharing it with all devices would let
+  any stolen device admit others.
+- *Recovery key, on paper only.* A random secret printed in the recovery kit and erased from the device after the kit is checked. It can
+  appoint a new administering device, and its signature outranks the group signing key (VD-41).
 
 **Separation of groups.** No key is shared between groups, so a removed member or a stolen recovery kit of one group gives no access to
 another. A person who knows the master password of one group cannot open another group on the same device, provided that the passwords differ.
@@ -267,36 +270,37 @@ Upgrading it breaks the protocol and is a separate choice (VD-12).
 
 ## 6. Phases
 
-Table 5. Each phase ends with a check that can fail. No durations are given, because the size of phase 5
-depends on the outcome of phase 0.
+Table 5. Each phase ends with a check that can fail. No durations are given. The first release follows phase 5.
 
 | Phase | Content | Exit check |
 |---|---|---|
-| 0. Trials | Wails app on a physical iPhone calling Go, Keychain and Face ID, and connecting to a Mac and a PC over the local network. Discovery on all three systems. A relay on a public server. | Post-quantum session between iPhone, Mac and PC on the local network, and through the relay with the iPhone on mobile data. Otherwise adopt the fallback in VD-03. |
+| 0. Desktop trials | A small Wails app on a Mac and a Windows PC that calls Go, uses the system key store, Touch ID or Windows Hello, and the clipboard options. Discovery and local network permission on both systems. A relay on a public server. | Post-quantum session between a Mac and a PC on the same network, and through the relay from two different networks. The same Mac layout on macOS 13 and 26 |
 | 1. Library groundwork | Module path, licence, CI running `make ci`, `transfer` API, CLI moved onto it | Existing tests pass; `main` imports only `transfer` for file copying; an external sample program sends and receives a tree, and cancels cleanly |
-| 2. `peer` | Key pairs, group key, enrolment by QR and text, sessions, clock comparison, removal; local network and relay paths; the relay program | A device joins locally and through the relay. Tests refuse a wrong device, a wrong group key, a reused or expired code, an unapproved join and tampering |
+| 2. `peer` | Key pairs, group key, enrolment by QR and text, sessions, clock comparison, removal, recovery; local network and relay paths; the relay program | A device joins locally and through the relay. Tests refuse a wrong device, a wrong group key, a reused or expired code, an unapproved join and tampering. After recovery, changes signed by the lost administering device are refused |
 | 3. `replica` | Records, exchange, gap detection | Randomised tests with 25 simulated devices: all converge after any order, loss or repetition of exchanges, including through intermediaries, after a network split and with wrong clocks |
-| 4. Vault core and desktop app | Encryption at rest, entries, one-time codes, merge, import, sharing; macOS and Windows | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal. One-time codes match the RFC 6238 test vectors. With two groups on one device, tests confirm that no record or key of one group reaches a device that is only in the other |
-| 5. iOS app | The same core in the shell chosen in phase 0 | The same scenario with at least two iPhones or iPads added, including after suspension and on mobile data |
-| 5b. Direct connections | STUN, hole punching, router port opening | Direct path between two home networks; automatic return to the relay when it is blocked |
-| 6. Release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated |
-| 7. Later | iOS AutoFill, encrypted mailbox, browser extension | Decided separately |
+| 4. Vault core, Mac app and Windows app | Encryption at rest, entries, one-time codes, merge, import, sharing, groups; the 54 screens on both systems. The core is also compiled for iOS in CI | A shared vault with three people and at least five devices (Macs and PCs, some simulated) handles a three-way conflict, relayed edits and member removal. One-time codes match the RFC 6238 test vectors. With two groups on one device, tests confirm that no record or key of one group reaches a device that is only in the other |
+| 5. Desktop release gate | External security review, signed builds, recovery drill | Review findings resolved; restore from backup and recovery kit demonstrated on both systems. **First release: Mac and Windows** |
+| 6. iPhone and iPad apps | Starts with a trial on a physical iPhone: Wails calling Go, Keychain, Face ID, and a session to a Mac on the local network and on mobile data. If it fails, the fallback in VD-03 applies. Then the same core and screens | The phase 4 scenario with at least two iPhones or iPads added, including after suspension and on mobile data. The phase 5 checks repeated for iOS. **Second release: iPhone and iPad** |
+| 7. Direct connections | STUN, hole punching, router port opening | Direct path between two home networks; automatic return to the relay when it is blocked |
+| 8. Later | iOS AutoFill, encrypted mailbox, browser extension | Decided separately |
 
-Real passwords should not be stored in the vault before phase 6 is complete. KeePassXC with KeeShare is an
+Until phase 6, only people with a Mac or a Windows PC can take part in a group.
+
+Real passwords should not be stored in the vault before phase 5 is complete, or phase 6 for iPhone and iPad. KeePassXC with KeeShare is an
 existing option for sharing entries in the meantime (NOT VERIFIED for current iOS support).
 
 ## 7. Main risks
 
 | Risk | Effect | Response |
 |---|---|---|
-| Wails iOS support, new in v3.2.0, changes or proves inadequate | iOS app delayed | Phase 0 trial; core independent of Wails; native SwiftUI fallback |
-| No iOS AutoFill in v1 | People may not adopt the app | Decide early (VD-06); shared storage location prepared from the start |
+| Wails iOS support, new in v3.2.0, changes or proves inadequate | iOS app delayed; found only in phase 6 | Core independent of Wails and compiled for iOS from phase 4; native SwiftUI fallback |
+| No iOS AutoFill in the first iPhone release | People may not adopt the app | First item after phase 6 (VD-06); shared storage location prepared from the first iOS build |
 | Defect in the new sync or encryption code | Lost or exposed passwords | Standard-library primitives, randomised tests, backups, external review |
 | A device clock is wrong | An older password is shown as current | Clock comparison and warning; competing values kept |
 | Password and one-time code are kept in the same vault | A compromised vault opens the account despite two-step sign-in | The code is optional; advise a separate authenticator for critical accounts (GAP-44) |
 | Devices rarely online at the same time | Stale entries on phones; removals reach some devices late | Keep one Mac or PC on; show last sync time; later mailbox (VD-27) |
 | Relay unavailable, abused or abandoned | No sync between networks | Local sync continues; relay admits only registered devices; relay address is configurable |
-| Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup for each group in v1 |
+| Lost master password or administering device | Permanent loss of access | Printed recovery kit and encrypted backup for each group; own recovery kit for a personal vault (GAP-54) |
 | A password is copied from one group to another | More people can read it than intended; copies drift apart | Copy only, with a warning that names the receiving group; the original stays (VD-37) |
 | Several master passwords have to be remembered | A password is forgotten, or the same one is used for every group | Optional unlock by face or fingerprint; advice to choose different passwords (GAP-53) |
 | Another security product was called Krypton | The name has to change after identifiers are registered | Trademark, app store and domain checks before registration (GAP-52) |
