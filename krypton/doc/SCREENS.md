@@ -7,7 +7,7 @@ Its Checklist page lists all 54 screens. The numbers and names below were compar
 The requirement column differs for 1.4, 1.5, 1.11, 4.4 and 4.6. The entries below are the more recent ones for these five screens.
 The stories that build each screen are listed in [stories/README.md](stories/README.md), section 9.
 The same canvas has a Press kit page with the logos, app icons, colours, rules for using the logo and a short description of the app.
-The logos are also stored there as SVG files, in `project/logos/`.
+The logos and pages are also in this repository, in the [press kit](../press-kit/README.md).
 The Colour options page compares six palettes. Option C was chosen (VD-39) and is applied to all screens.
 The Mac and Windows columns belong to the first release, iPhone and iPad to the second (VD-40).
 

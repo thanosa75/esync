@@ -1,6 +1,6 @@
 # Requirements
 
-Status: **draft for owner review**, 2026-12-28. Keywords MUST, SHOULD and MAY follow `doc/INITIAL_REQS.md` §1.2.
+Status: **draft for owner review**, 2026-12-28. Keywords MUST, SHOULD and MAY follow [`doc/INITIAL_REQS.md`](../../doc/INITIAL_REQS.md) §1.2.
 Origin: **S** = stated by the owner, **D** = derived from a stated requirement, **P** = proposed here.
 These apply to the new packages and the vault. The `esync` CLI keeps its own specification.
 

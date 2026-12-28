@@ -35,7 +35,7 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 
 ## 1. Keys
 
-![Device keys, shared keys and the group signing key, with the use of each](../diagrams/vault-keys.png)
+![Device keys, shared keys and the group signing key, with the use of each](diagrams/vault-keys.png)
 
 *Figure 1. A session needs both the device's own key and the group key. An entry key is derived from both the vault key and the group key.*
 
@@ -51,7 +51,7 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 
 **Screens.** 1.1 Welcome; 1.2 Name your first group; 1.3 Create master password; 1.4 Print recovery kit; 1.5 Check recovery kit.
 
-![Sequence for creating a group on the first device](../diagrams/vault-new-group.png)
+![Sequence for creating a group on the first device](diagrams/vault-new-group.png)
 
 *Figure 2. The first device creates all group secrets and becomes the administering device.*
 
@@ -67,7 +67,7 @@ The components are shown in [README.md, section 4](README.md#4-goal-2-the-vault)
 **Screens.** 1.6 Join: scan or paste code; 1.7 Join: compare numbers; 1.8 Join: create master password; 1.9 Join: receiving passwords;
 1.10 Join: stopped; 3.2 Add: who is it for; 3.3 Add: joining code; 3.4 Add: compare numbers; 3.5 Add: done; 3.6 Add: stopped.
 
-![Sequence for adding a new member, including the six-digit check](../diagrams/vault-new-member.png)
+![Sequence for adding a new member, including the six-digit check](diagrams/vault-new-member.png)
 
 *Figure 3. The code opens the connection. Approval on the administering device completes the joining.*
 
@@ -90,7 +90,7 @@ If the numbers differ, or the new device shows none, the administrator rejects t
 **Screens.** 1.6 Join: scan or paste code; 1.7 Join: compare numbers; 1.8 Join: create master password; 1.9 Join: receiving passwords;
 1.10 Join: stopped; 3.2 Add: who is it for; 3.3 Add: joining code; 3.4 Add: compare numbers; 3.5 Add: done; 3.6 Add: stopped.
 
-![Sequence for adding a further device from a member's existing device](../diagrams/vault-further-device.png)
+![Sequence for adding a further device from a member's existing device](diagrams/vault-further-device.png)
 
 *Figure 4. A member adds further devices without the administrator.*
 
@@ -105,7 +105,7 @@ or different, because it never leaves a device.
 
 **Screens.** 4.7 Sync status and clock warning.
 
-![Sequence for connecting two devices and exchanging missing records](../diagrams/vault-sync.png)
+![Sequence for connecting two devices and exchanging missing records](diagrams/vault-sync.png)
 
 *Figure 5. The member list is exchanged before any vault record, so that a known removal takes effect first.*
 
@@ -123,7 +123,7 @@ or different, because it never leaves a device.
 2.5 Edit password; 2.7 No passwords yet; 2.8 No search results; 2.9 Delete password; 2.10 Previous passwords; 2.11 Recently deleted;
 4.3 Import passwords.
 
-![Sequence for changing a password on a phone and receiving it on a tablet through a PC](../diagrams/vault-change-entry.png)
+![Sequence for changing a password on a phone and receiving it on a tablet through a PC](diagrams/vault-change-entry.png)
 
 *Figure 6. The phone and the tablet do not need to be online at the same time.*
 
@@ -134,7 +134,7 @@ signed by the device that made it, and passed on by any device that holds it. Cr
 
 **Screens.** 2.6 Two versions.
 
-![Decision flow for two versions of the same entry](../diagrams/vault-conflict.png)
+![Decision flow for two versions of the same entry](diagrams/vault-conflict.png)
 
 *Figure 7. Timestamps decide only between edits made independently of each other.*
 
@@ -146,7 +146,7 @@ kept and flagged, so a wrong clock cannot erase it.
 **Screens.** 3.1 People, devices and vaults; 3.7 What a person can see; 3.8 Remove device; 3.9 Passwords to change; 3.10 New shared vault;
 3.11 Who can use a vault.
 
-![Sequence for removing a member and replacing the keys](../diagrams/vault-remove-member.png)
+![Sequence for removing a member and replacing the keys](diagrams/vault-remove-member.png)
 
 *Figure 8. Removal takes effect on each device when that device learns of it.*
 
@@ -175,7 +175,7 @@ A device that has not synced since the removal still accepts the removed devices
 
 **Screens.** 1.11 Use the recovery kit; 4.4 Backup; 4.5 Restore a backup; 4.6 Move group management.
 
-![Sequence for appointing a replacement administering device from the recovery kit](../diagrams/vault-lost-admin.png)
+![Sequence for appointing a replacement administering device from the recovery kit](diagrams/vault-lost-admin.png)
 
 *Figure 9. The recovery kit restores administration and allows the lost device to be removed.*
 
@@ -234,7 +234,7 @@ administrator confirms the removal.
 
 ## Rendering the diagrams
 
-The Mermaid sources (`.mmd`) and PNG files are in [`doc/diagrams`](../diagrams). After editing a source, render it from that directory with
+The Mermaid sources (`.mmd`) and PNG files are in [`krypton/doc/diagrams`](diagrams). After editing a source, render it from that directory with
 Mermaid CLI (12.2.0 was used):
 
 ```sh

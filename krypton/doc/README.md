@@ -87,7 +87,7 @@ concurrent edits.
 
 ## 4. Goal 2: the vault
 
-![Components of the vault and the CLI, with their dependencies](../diagrams/vault-components.png)
+![Components of the vault and the CLI, with their dependencies](diagrams/vault-components.png)
 
 *Figure 1. Arrows mean "depends on". The vault and the CLI share only the pairing code.*
 
@@ -195,7 +195,7 @@ exchange before hole punching. A TURN server would forward packets but would nee
   Permission for other apps is not documented (GAP-36). The address of the list can be changed for each group, so a move to
   other relays needs no new version of the app.
 
-![Relay, direct and local paths between group devices](../diagrams/vault-network-paths.png)
+![Relay, direct and local paths between group devices](diagrams/vault-network-paths.png)
 
 *Figure 2. The relay provides a connection first; a direct path replaces it when one can be opened.*
 

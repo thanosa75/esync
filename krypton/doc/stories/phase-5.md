@@ -17,7 +17,7 @@ Stories KR-132 to KR-142. The form, the assumptions (Q numbers) and the owner ac
 
 **Accepted when**
 1. Given a tagged commit and a clean machine of each system, when the documented commands are run, then the app builds.
-2. Given the review package, when the reviewer opens it, then it names the documents for key handling, sessions, records, backup and update, and lists what is protected and what is not (doc/vault-design/README.md, section 5).
+2. Given the review package, when the reviewer opens it, then it names the documents for key handling, sessions, records, backup and update, and lists what is protected and what is not (krypton/doc/README.md, section 5).
 3. Given the package, when its questions are read, then they ask explicitly about the group key mixed in above TLS and HPKE (GAP-34), the rule for the recovery key (VD-41), ML-DSA-65 without a second signature (working default VD-09) and the session ciphers (GAP-16).
 4. Given GAPS.md, when the package is compared with it, then all known weaknesses and accepted limits are listed, and every open defect with a security effect is stated.
 5. Given all files of the package, when they are searched, then they contain no real password, key or personal data.

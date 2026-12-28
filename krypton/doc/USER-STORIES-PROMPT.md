@@ -1,7 +1,7 @@
 # Prompt: write the user stories for Krypton
 
 Status: carried out on 2026-12-28, with the result in [stories/README.md](stories/README.md). Kept for later changes to the stories. Start an agent in the root of this repository and give it the text below the line, or tell it to
-"follow `doc/vault-design/USER-STORIES-PROMPT.md`". The agent writes stories only. It writes no application code.
+"follow `krypton/doc/USER-STORIES-PROMPT.md`". The agent writes stories only. It writes no application code.
 
 ---
 
@@ -16,11 +16,11 @@ The Mac and Windows apps are built and released first. The iPhone and iPad apps 
 ## Read first, in this order
 
 1. `AGENTS.md`: the project rules. Follow them exactly.
-2. `doc/vault-design/README.md`: the plan. Section 6 holds the phases and their exit checks.
-3. `doc/vault-design/DECISIONS.md`: settled decisions, working defaults, and actions for the owner.
-4. `doc/vault-design/REQUIREMENTS.md`: the numbered requirements.
-5. `doc/vault-design/GAPS.md`: section 0 gives the state and phase of every gap.
-6. `doc/vault-design/SCREENS.md` and `doc/vault-design/WALKTHROUGH.md`: the 54 screens and the processes behind them.
+2. `krypton/doc/README.md`: the plan. Section 6 holds the phases and their exit checks.
+3. `krypton/doc/DECISIONS.md`: settled decisions, working defaults, and actions for the owner.
+4. `krypton/doc/REQUIREMENTS.md`: the numbered requirements.
+5. `krypton/doc/GAPS.md`: section 0 gives the state and phase of every gap.
+6. `krypton/doc/SCREENS.md` and `krypton/doc/WALKTHROUGH.md`: the 54 screens and the processes behind them.
 7. For phase 1: `internal/sender/run.go`, `internal/receiver/run.go`, `internal/obs/`, `cli.go`, `.github/workflows/build.yml`, and the parts
    of `doc/ARCHITECTURE.md` that they refer to. Check the file references in `GAPS.md` against the current code.
 
@@ -28,7 +28,7 @@ The approved screen design (VD-42) is the private canvas [Krypton app designs](h
 
 ## What to write
 
-| File in `doc/vault-design/stories/` | Content | Detail |
+| File in `krypton/doc/stories/` | Content | Detail |
 |---|---|---|
 | `README.md` | Index of all stories in build order, dependencies, coverage tables, list of questions | Complete |
 | `phase-0.md` to `phase-5.md` | One file for each phase up to the Mac and Windows release | Full stories |
@@ -96,7 +96,7 @@ Stop and ask only if a settled decision contradicts another one.
 
 ## Checks before you finish
 
-- Run this script from `doc/vault-design`. It must print only empty sets.
+- Run this script from `krypton/doc`. It must print only empty sets.
 
   ```python
   import glob, re
